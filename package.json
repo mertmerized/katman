@@ -1,0 +1,13 @@
+{
+  "name": "sonsuz-fractal",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "check": "node build.cjs --check",
+    "test": "node build.cjs --check && node tests/flight.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

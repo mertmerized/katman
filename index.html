@@ -131,6 +131,40 @@ header .left{display:flex;align-items:center;gap:24px}
  #maps{position:relative;top:auto}
  #meter{top:53px}
 }
+#options{width:min(406px,94vw);max-height:calc(100dvh - 32px);padding:20px 22px;--bg:rgba(8,15,20,.975)}
+#options h2{margin-bottom:10px}
+#options label{padding:9px 0}
+#options .paletteLabel{font-weight:600;font-size:16px;padding:5px 0 12px}
+#options select{font-size:14px;font-weight:500}
+#options>p{margin:7px 0 0;font-size:13px}
+#options::backdrop{background:#02060a26}
+#paletteGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#paletteGrid button{display:grid;grid-template-columns:1fr auto;justify-content:stretch;gap:7px;min-width:0;text-align:left;background:#12191e;border:1px solid #ffffff26;border-radius:13px;padding:9px 10px;color:#faf6ee;font-size:14px;font-weight:600;touch-action:pan-y}
+#paletteGrid button:before{content:"";grid-column:1/-1;border-radius:6px;height:clamp(23px,3.5dvh,30px);background:var(--ramp)}
+#paletteGrid button:hover{background:#20292f;border-color:#ffffff65}
+#paletteGrid button[aria-pressed=true]{background:#22231e;border-color:var(--gold)}
+#paletteGrid button[aria-pressed=true]:after{content:"";width:10px;height:6px;margin-right:2px;border:solid var(--gold);border-width:0 0 2px 2px;transform:translateY(-2px) rotate(-45deg)}
+@media(min-width:950px){
+ #options{margin:auto max(20px,var(--gap)) auto auto}
+}
+@media(max-height:740px),(max-width:400px){
+ #options{padding:17px 16px}
+ #options label{padding:7px 0}
+ #paletteGrid{gap:7px}
+ #paletteGrid button{gap:5px;padding:7px 8px}
+}
+@media(max-height:660px){
+ #options{padding:13px 16px}
+ #options label{padding:5px 0}
+ #options .paletteLabel{padding-bottom:8px}
+ #options h2{margin-bottom:6px}
+ #options>p{font-size:12px;line-height:1.42}
+ #paletteGrid{padding-bottom:10px}
+}
+@media(max-width:360px){
+ #options input[type=range]{width:34%}
+ #options label{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -139,6 +173,9 @@ header .left{display:flex;align-items:center;gap:24px}
 <div id="hud">
 <svg width="0" height="0" style="position:absolute;width:0;height:0"><defs>
  <path id="flake" d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9.5 4 12 6.5 14.5 4M9.5 20l2.5-2.5 2.5 2.5M4 10l3.25-.75L6.5 6M20 14l-3.25.75.75 3.25M6.5 18l.75-3.25L4 14M17.5 6l-.75 3.25L20 10"/>
+ <g id="caram"><circle cx="12" cy="13.7" r="6.2"/><circle cx="12" cy="4.6" r="2.9"/><circle cx="3.9" cy="18.9" r="2.8"/><circle cx="20.1" cy="18.9" r="2.8"/><path d="M9 13.5a3.4 3.4 0 0 1 3-3"/></g>
+ <g id="five"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="5.6" r="2.65"/><circle cx="18.09" cy="10.02" r="2.65"/><circle cx="15.76" cy="17.18" r="2.65"/><circle cx="8.24" cy="17.18" r="2.65"/><circle cx="5.91" cy="10.02" r="2.65"/></g>
+ <path id="dodec" d="M12 1.5 22 8.8 18.2 20.6H5.8L2 8.8ZM12 6.3 6.7 10.1 8.7 16.2H15.3L17.3 10.1ZM12 1.5V6.3M2 8.8 6.7 10.1M5.8 20.6 8.7 16.2M18.2 20.6 15.3 16.2M22 8.8 17.3 10.1"/>
  <g id="klein"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7" r="5"/><circle cx="12" cy="17" r="5"/><circle cx="5.33" cy="12" r="3.33"/><circle cx="18.67" cy="12" r="3.33"/></g>
  <path id="pyramid" d="M12 2 1.8 20h20.4ZM6.9 11H17.1L12 20Z M4.35 15.5h5.1m5.1 0h5.1M9.45 6.5h5.1"/>
  <g id="cave"><path d="M12 2 21 7v10l-9 5-9-5V7ZM12 6l5.5 3v6L12 18l-5.5-3V9Z"/><circle cx="12" cy="12" r="1.4"/></g>
@@ -155,6 +192,9 @@ header .left{display:flex;align-items:center;gap:24px}
 <button aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#flake"/></svg><span>Koch Kar Tanesi</span><kbd>2</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#pyramid"/></svg><span>Sierpinski Piramidi</span><kbd>3</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#klein"/></svg><span>Kleinian</span><kbd>4</kbd></button>
+<button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#dodec"/></svg><span>Dodekahedron</span><kbd>5</kbd></button>
+<button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#five"/></svg><span>Kleinian 5-Fold</span><kbd>6</kbd></button>
+<button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#caram"/></svg><span>Carambollage</span><kbd>7</kbd></button>
 </div>
 </div></div>
 <nav>
@@ -193,7 +233,8 @@ header .left{display:flex;align-items:center;gap:24px}
 <label>Geçit yapısı<select id="order" aria-describedby="orderHint"><option value="5">Sık · 36°</option><option value="6" selected>Dengeli · 30°</option><option value="10">Açık · 18°</option></select></label>
 <p id="orderHint" style="font-size:12px;margin:0 0 8px">Açıyı değiştirdiğinde uçuş başlangıç noktasına döner.</p>
 </div>
-<label>Renk paleti<select id="palette"><option>Bakır ve buz</option><option>Gün batımı</option><option>Ametist</option><option>Gümüş</option></select></label>
+<label class="paletteLabel">Renk paleti<select id="palette"><option>Bakır ve buz</option><option>Gün batımı</option><option>Ametist</option><option>Gümüş</option></select></label>
+<div id="paletteGrid" role="group" aria-label="Renk geçişleri"></div>
 <label>Görüntü kalitesi<select id="quality"><option>Uyarlanabilir</option><option>Performans</option><option>Yüksek</option></select></label>
 <label>Görüş açısı <output id="angleValue">70°</output><input type="range" min="45" max="100" value="70" id="angle"></label>
 <label>Bakış hassasiyeti<input type="range" min="30" max="190" value="100" id="sens"></label>
@@ -211,10 +252,26 @@ header .left{display:flex;align-items:center;gap:24px}
 <div class="row">İlerle / geri çekil<span>Fare tekerleği</span></div>
 <div class="row">Otomatik uçuş / dur<span>Boşluk</span></div>
 <div class="row">Hız ayarı · Anlık hızlanma<span>− / + · Shift</span></div>
-<div class="row">Haritalar · Doğrudan geçiş<span>M · 1 / 2 / 3 / 4</span></div>
+<div class="row">Haritalar · Doğrudan geçiş<span>M · 1 / 2 / 3 / 4 / 5 / 6 / 7</span></div>
 <div class="row">Başa dön · Görüntü kaydet<span>R · P</span></div>
 <div class="row">Tam ekran · Arayüzü gizle / göster<span>F · H</span></div>
 <p>Dokunmatik ekranda sol alttaki kumandayla uç. Ekranı sürükleyerek yön ver.</p>
+<details id="caramInfo"><summary>Carambollage nasıl oluşuyor?</summary>
+<p>Büyük küreleri birbirine bağlayan küçük küre zincirlerinden birini seçip otomatik uçuşu başlat. Birleşim yerlerinde daha küçük halkalar ve kıvrımlar görebilirsin. Bazı yüzeyler yaklaştıkça düzleşir. Yeni geçitler bulmak için bir kürenin kenarına yönel.</p>
+<p>Bu Hybrid Pseudo Kleinian haritası iki aşamada Amazing Surf formülünü kullanır. Önce uzay 22 kez katlanır. Her adımda birim kürenin içindeki noktalar terslenir ve yapı 90° döner. Sonra ikinci katlama kuralı, 1,2 kat büyütme ve dikey yönde −0,00225 kaydırma ile tekrarlanır.</p>
+<p>© Torsten Stier, taurus arts · <a href="https://www.imaginary.org/tr/node/2364" target="_blank" rel="noopener">carambollage</a> · <a href="https://www.imaginary.org/sites/default/files/carambolage.zip" target="_blank" rel="noopener">Mandelbulber ayarları</a> · <a href="https://github.com/buddhi1980/mandelbulber2/blob/master/mandelbulber2/formula/definition/fractal_amazing_surf.cpp" target="_blank" rel="noopener">Amazing Surf</a></p>
+<p>Bu haritanın kaynak ayarları ve uyarlaması <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> lisanslıdır. Serbest uçuş için kamera, uzaklık tahmini, ışık ve renkler değiştirildi. Yakın planda ikinci aşamanın tekrar sayısı görüntü ölçeğine uyarlanır. Düz yüzeylerdeki renk halkaları, bu tekrarlar sırasında izlenen noktalardan hesaplanır.</p>
+</details>
+<details id="fiveInfo"><summary>Kleinian 5-Fold nasıl oluşuyor?</summary>
+<p>Bu yorumda düzgün yirmiyüzlünün 12 köşesine birer tersleme küresi, ortasına da bir merkez küresi yerleştirdik. Her köşenin çevresinde beş komşu var. O köşeden geçen eksen etrafında 72° döndüğünde aynı deseni görürsün.</p>
+<p>Komşu küreler birbirleriyle ve merkez küresiyle 45° açıyla kesişiyor. Bu kürelerde tekrarlanan terslemeler, 20 üçgen yüz yönündeki açıklıkları giderek daha küçük ölçeklerde yineliyor. Bir açıklığın kenarını seçip otomatik uçuşu başlatabilirsin.</p>
+<p><a href="https://archive.bridgesmathart.org/2017/bridges2017-467.pdf" target="_blank" rel="noopener">Gregg Helt · Küre terslemeleri</a> · <a href="https://www.josleys.com/articles/Sphere_inversion_Article.pdf" target="_blank" rel="noopener">Jos Leys · Tersleme fraktalları</a> · <a href="https://www.cgtrader.com/3d-models/various/various-models/fractal-kleinian-5-fold" target="_blank" rel="noopener">Görsel esin kaynağı</a></p>
+</details>
+<details id="dodecInfo"><summary>Dodekahedron nasıl oluşuyor?</summary>
+<p>Düzgün onikiyüzlünün 12 beşgen yüzü ve 20 köşesi var. Her köşesine kenarları öncekinin yaklaşık %27,64’ü kadar olan bir kopya yerleşiyor. Ortadaki boşluklar uçuşa açık kalıyor.</p>
+<p>Küçültme oranı 1 / (2 + φ). Buradaki φ altın oran. Küçük bir beşgenin kenarına doğru uçtuğunda aynı yapının yeni kopyalarını görebilirsin.</p>
+<p><a href="https://paulbourke.net/fractals/polyhedral/" target="_blank" rel="noopener">Paul Bourke · Çok yüzlü fraktallar</a></p>
+</details>
 <details id="kleinInfo"><summary>Kleinian fraktalı nasıl oluşuyor?</summary>
 <p>Bu haritada uzay, kürelerin içi ile dışını yer değiştiren terslemelerle şekilleniyor. Bir nokta kürenin merkezine ne kadar yakınsa, görüntüsü o kadar uzağa taşınıyor.</p>
 <p>Tekrarlanan terslemeler ve düzlem yansımaları bir Kleinian grubunun limit kümesini oluşturuyor. Küçük bir açıklığa yaklaştığında kamera da aynı dönüşümlerle yeniden konumlandırılıyor. Böylece kıvrımların içine doğru uçmayı sürdürebilirsin.</p>
@@ -297,6 +354,17 @@ vec3 normal(vec3 p,float h){
  scene(p+e.yyx,h*.4)-scene(p-e.yyx,h*.4))+1e-8);
 }
 float occ(vec3 p,vec3 n,float h){return clamp(scene(p+n*h,h*.08)/h,0.,1.);}
+// Apply only to the final display colour, after lighting and tone mapping.
+uniform vec3 colorRamp[6];
+vec3 gradePalette(vec3 rgb){
+ if(palette<4)return rgb;
+ vec3 c=clamp(rgb,0.,1.);
+ float value=sqrt(dot(c*c,vec3(.27,.53,.20)));
+ float t=5.*mix(value,max(c.r,max(c.g,c.b)),.13);
+ int i=min(4,int(t));
+ return mix(colorRamp[i],colorRamp[i+1],t-float(i));
+}
+
 void main(){
  vec2 uv=(2.*(gl_FragCoord.xy+jitter)-res)/res.y;
  vec3 rd=cam*normalize(vec3(uv,fov));
@@ -337,7 +405,7 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.22,.84,.99);
  if(palette==2)c=vec3(.76*c.r+.47*c.b,.45*c.r+.39*c.g,.94*c.b+.25*c.r);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(c,1.);
+ color=vec4(gradePalette(c),1.);
 }
 `);
 gl.linkProgram(program);
@@ -481,7 +549,7 @@ function render(width,height,sample=0){
  const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
  gl.uniform2fv(U.jitter,jitter);
  gl.uniform1f(U.detail,Math.min(930,Math.max(height,570)));
- gl.uniform1i(U.palette,palette);gl.uniform1f(U.fov,fov);
+ sendPalette(U);gl.uniform1f(U.fov,fov);
  if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
  else gl.disable(gl.BLEND);
  gl.uniformMatrix3fv(U.cam,false,[...right,...up,...front]);
@@ -601,7 +669,7 @@ function iceProgram(v,f){
  gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
  const u={};
- for(const name of ['tintMap','depthMap','cam','res','fov','jitter','palette','frost','sight'])u[name]=gl.getUniformLocation(p,name);
+ for(const name of ['tintMap','depthMap','cam','res','fov','jitter','palette','colorRamp','frost','sight'])u[name]=gl.getUniformLocation(p,name);
  return {p,u};
 }
 function makeIce(){
@@ -726,6 +794,17 @@ uniform highp sampler2D depthMap;
 uniform vec2 res,sight;
 uniform int palette;
 out vec4 color;
+// Apply only to the final display colour, after lighting and tone mapping.
+uniform vec3 colorRamp[6];
+vec3 gradePalette(vec3 rgb){
+ if(palette<4)return rgb;
+ vec3 c=clamp(rgb,0.,1.);
+ float value=sqrt(dot(c*c,vec3(.27,.53,.20)));
+ float t=5.*mix(value,max(c.r,max(c.g,c.b)),.13);
+ int i=min(4,int(t));
+ return mix(colorRamp[i],colorRamp[i+1],t-float(i));
+}
+
 void main(){
  vec2 p=gl_FragCoord.xy/res;
  float z=texture(depthMap,p).r;
@@ -761,7 +840,7 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.14,.89,.84);
  if(palette==2)c=vec3(.78*c.z,.65*c.y,c.z*1.18);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(c,1.);
+ color=vec4(gradePalette(c),1.);
 }
 `);
  return {sky,flakes,vao,buffer,post,batch:little.length/8,fb:gl.createFramebuffer(),tex:gl.createTexture(),dep:gl.createTexture()};
@@ -834,7 +913,7 @@ function renderIce(width,height,sample=0){
  }
  function use({p,u}){
   gl.useProgram(p);gl.uniform2f(u.res,width,height);
-  gl.uniform1f(u.fov,fov);gl.uniform1i(u.palette,palette);
+  gl.uniform1f(u.fov,fov);sendPalette(u);
   gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
   gl.uniform2f(u.sight,iceScene.far,iceScene.factor);
  }
@@ -1116,13 +1195,25 @@ void main(){
 precision highp float;
 uniform sampler2D tintMap;
 uniform vec2 res;
+uniform int palette;
 out vec4 color;
+// Apply only to the final display colour, after lighting and tone mapping.
+uniform vec3 colorRamp[6];
+vec3 gradePalette(vec3 rgb){
+ if(palette<4)return rgb;
+ vec3 c=clamp(rgb,0.,1.);
+ float value=sqrt(dot(c*c,vec3(.27,.53,.20)));
+ float t=5.*mix(value,max(c.r,max(c.g,c.b)),.13);
+ int i=min(4,int(t));
+ return mix(colorRamp[i],colorRamp[i+1],t-float(i));
+}
+
 void main(){
  vec2 p=gl_FragCoord.xy/res;
  vec3 c=textureLod(tintMap,p,0.).rgb;
  vec3 a=textureLod(tintMap,p,2.).rgb,b=textureLod(tintMap,p,3.8).rgb,d=textureLod(tintMap,p,5.6).rgb;
  c=c+.53*a*a+.45*b*b+.29*d*d;
- color=vec4(1.12*c/(.96+.26*c),1.);
+ color=vec4(gradePalette(1.12*c/(.96+.26*c)),1.);
 }
 `);
  return {sky,mesh,vao,buffer,count:vertices.length/8,post,tex:gl.createTexture(),fbo:gl.createFramebuffer(),depth:gl.createRenderbuffer()};
@@ -1154,7 +1245,7 @@ function renderTetra(width,height,sample=0){
  const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
  function use({p,u}){
   gl.useProgram(p);gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);
-  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);gl.uniform1i(u.palette,palette);
+  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);sendPalette(u);
   gl.uniform2fv(u.jitter,jitter);gl.uniform2f(u.sight,tetraGPU.far,tetraGPU.goal);
  }
  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);use(sky);
@@ -1269,6 +1360,17 @@ vec3 normal(vec3 p,float h){
  world(p+d.yyx,h*.2)-world(p-d.yyx,h*.2))+vec3(1e-9));
 }
 float occ(vec3 p,vec3 n,float h){return clamp(world(p+n*h,h*.08)/h,0.,1.);}
+// Apply only to the final display colour, after lighting and tone mapping.
+uniform vec3 colorRamp[6];
+vec3 gradePalette(vec3 rgb){
+ if(palette<4)return rgb;
+ vec3 c=clamp(rgb,0.,1.);
+ float value=sqrt(dot(c*c,vec3(.27,.53,.20)));
+ float t=5.*mix(value,max(c.r,max(c.g,c.b)),.13);
+ int i=min(4,int(t));
+ return mix(colorRamp[i],colorRamp[i+1],t-float(i));
+}
+
 void main(){
  vec2 uv=(2.*(gl_FragCoord.xy+jitter)-res)/res.y;
  vec3 rd=cam*normalize(vec3(uv,fov));
@@ -1305,7 +1407,7 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.22,.84,.99);
  if(palette==2)c=vec3(.76*c.r+.47*c.b,.45*c.r+.39*c.g,.94*c.b+.25*c.r);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(c,1.);
+ color=vec4(gradePalette(c),1.);
 }
 `);
   for(const name of ['origin','bend','axis','radius','K'])kGPU.u[name]=gl.getUniformLocation(kGPU.p,name);
@@ -1316,13 +1418,806 @@ void main(){
  gl.uniformMatrix3fv(u.axis,false,kAxes.flat());gl.uniform3fv(u.origin,kPos);
  gl.uniform1f(u.K,kPower);gl.uniform3fv(u.bend,kBend);gl.uniform1f(u.radius,clearance);
  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
- gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);gl.uniform1i(u.palette,palette);
+ gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
  const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
  gl.uniform2fv(u.jitter,jitter);gl.disable(gl.DEPTH_TEST);
  if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
  else gl.disable(gl.BLEND);
  gl.drawArrays(gl.TRIANGLES,0,3);
  gl.disable(gl.BLEND);gl.useProgram(program);
+}
+
+// Twenty corner contractions of a regular dodecahedron.
+// Coordinate pairs (a,b) denote a+b*phi. With phi^2=1+phi the changes
+// of frame below can be evaluated without rounding the relative centers.
+const PHI=(1+Math.sqrt(5))/2,D_BASE=2+PHI,D_R=Math.sqrt(3),D_PERIOD=8.8;
+const dVec=n=>[n[0]+PHI*n[1],n[2]+PHI*n[3],n[4]+PHI*n[5]];
+const dCorners=[];
+for(let i of [-1,1])for(let j of [-1,1]){
+ for(let k of [-1,1])dCorners.push([i,0,j,0,k,0]);
+ dCorners.push([0,0,-i,i,0,j],[-i,i,0,j,0,0],[0,j,0,0,-i,i]);
+}
+const dVertex=dCorners.map(dVec);
+const dZero=[0,0,0,0,0,0];
+let dPos,dFrames,dStart,dGPU;
+function initDodeca(){
+ const dist=Math.max(4.25,Math.min(8,2.96*innerHeight/innerWidth));
+ dPos=mul(unit([.13,1.618,1.]),dist);
+ // Line through the central aperture to a third-generation corner on the far wall.
+ const target=[-(2*PHI-3)/5,-(4*PHI-1)/5,-.2];
+ front=unit(add(target,dPos,-1));
+ right=unit(cross(front,[0,1,0]));up=cross(right,front);
+ level=0;dFrames=[{cells:[{idx:dZero,c:[0,0,0]}]}];
+ dLocate();dStart=clearance;
+}
+// Find the closest corner through the symmetries of the solid.
+// The four unsigned vertex types suffice after reflecting to one octant.
+function dNearest(x,y,z){
+ const a=Math.abs(x),b=Math.abs(y),c=Math.abs(z);
+ const m=a+b+c,u=(PHI-1)*b+PHI*c,v=(PHI-1)*a+PHI*b,w=PHI*a+(PHI-1)*c;
+ const best=Math.max(m,u,v,w);
+ if(best===m)return (x<0?0:10)+(y<0?0:5)+(z<0?0:1);
+ if(best===u)return (y<0?0:10)+(z<0?0:5)+2;
+ if(best===v)return (x<0?0:10)+(y<0?0:5)+3;
+ return (z<0?0:10)+(x<0?0:5)+4;
+}
+function dMeasure(){
+ let best=Infinity,cell,which;
+ const rate=1-1/D_BASE;
+ for(const node of dFrames[level].cells){
+  let x=dPos[0]-node.c[0],y=dPos[1]-node.c[1],z=dPos[2]-node.c[2],s=1;
+  let corner=-1;
+  for(let i=0;i<=9;i++){
+   const b=Math.sqrt(x*x+y*y+z*z)-s*D_R;
+   if(b>=best)break;
+   if(i===9){best=Math.max(0,b);cell=node;which=corner;break}
+   const id=dNearest(x,y,z);
+   if(i===0)corner=id;
+   const v=dVertex[id];
+   x-=v[0]*rate*s;y-=v[1]*rate*s;z-=v[2]*rate*s;s/=D_BASE;
+  }
+ }
+ clearance=best;
+ return {cell,which};
+}
+function dEnter(cell,which){
+ const anchor=add(cell.c,dVertex[which],1-1/D_BASE);
+ const cells=[],v=dCorners[which];
+ for(const q of dFrames[level].cells)for(const w of dCorners){
+  const idx=[];
+  for(let k=0;k<6;k+=2){
+   const a=q.idx[k]-cell.idx[k],b=q.idx[k+1]-cell.idx[k+1],c=w[k]-v[k],d=w[k+1]-v[k+1];
+   idx.push(2*a+b+c+d,a+3*b+c+2*d);
+  }
+  const p=dVec(idx);
+  if(dot(p,p)<7.5**2)cells.push({idx,c:p});
+ }
+ dFrames.push({anchor,cells});level++;
+ dPos=mul(add(dPos,anchor,-1),D_BASE);
+}
+function dLeave(){
+ dPos=add(dFrames.pop().anchor,dPos,1/D_BASE);level--;
+}
+function dLocate(){
+ for(let i=0;i<32;i++){
+  if(level&&dot(dPos,dPos)>3**2){dLeave();continue}
+  if(!level)dPos=dPos.map(v=>wrap(v/D_PERIOD)*D_PERIOD);
+  const hit=dMeasure();
+  if(clearance<.068)dEnter(hit.cell,hit.which);
+  else if(level>0&&clearance>.29)dLeave();
+  else return;
+ }
+ throw Error("Dodecahedron: invalid frame");
+}
+function travelDodeca(dir,delta){
+ const n=Math.ceil(delta/.079);
+ for(let i=0;i<n;i++){
+  dPos=add(dPos,dir,clearance*delta/n);dLocate();
+ }
+}
+function renderDodeca(width,height,sample=0){
+ if(!dGPU){
+  dGPU=iceProgram(`#version 300 es
+  void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,`#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 res,jitter;
+uniform float fov,size,periodic;
+uniform int palette,copies;
+uniform mat3 cam;
+uniform vec3 centers[24];
+out vec4 color;
+const float phi=1.61803398875;
+const float rate=.27639320225;
+const float R=1.73205080757;
+float poly(vec3 p,float s){
+ vec3 a=p*phi+p.yzx;
+ return (max(a.x,max(a.y,a.z))-(1.+phi)*s)*.52573111212;
+}
+vec3 vertex(vec3 p){
+ vec3 h=p*(phi-1.)+p.yzx*phi;
+ float cube=p.x+p.y+p.z;
+ float m=max(cube,max(h.x,max(h.y,h.z)));
+ if(m==cube)return vec3(1.);
+ if(m==h.x)return vec3(phi-1.,phi,0.);
+ if(m==h.y)return vec3(0.,phi-1.,phi);
+ return vec3(phi,0.,phi-1.);
+}
+float de(vec3 p,float lod){
+ float s=size;
+ vec3 q=abs(p);
+ float d=poly(q,s);
+ for(int i=0;i<12;i++){
+  if(d>s*.48||s<=lod)break;
+  vec3 v=vertex(q);
+  q=abs(q-v*(s*(1.-rate)));
+  float blend=smoothstep(lod,lod/rate,s);
+  s*=rate;
+  d=mix(d,poly(q,s),blend);
+ }
+ return d;
+}
+float world(vec3 v,float lod){
+ if(periodic>0.){
+  vec3 p=centers[0]+v/size;
+  p-=periodic*floor(p/periodic+.5);
+  return de(size*p,lod);
+ }
+ float d=1.e6;
+ for(int i=0;i<24;i++){
+  if(i>=copies)break;
+  vec3 p=centers[i]*size+v;
+  if(dot(p,p)<(d+R*size)*(d+R*size))d=min(d,de(p,lod));
+ }
+ return d;
+}
+vec3 normal(vec3 p,float h,float lod){
+ vec2 d=vec2(h,0.);
+ return normalize(vec3(world(p+d.xyy,lod)-world(p-d.xyy,lod),
+ world(p+d.yxy,lod)-world(p-d.yxy,lod),
+ world(p+d.yyx,lod)-world(p-d.yyx,lod))+1e-7);
+}
+float occ(vec3 p,vec3 n,float h,float lod){return clamp(world(p+n*h,lod)/h,0.,1.);}
+float rand(vec2 p){
+ vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+ q+=dot(q,q.yzx+33.33);
+ return fract((q.x+q.y)*q.z);
+}
+float star(vec2 uv){
+ vec2 cell=floor(uv);
+ vec2 f=fract(uv)-.16-.68*vec2(rand(cell+10.),rand(cell+1.));
+ float r=dot(f,f);
+ return smoothstep(.91,.999,rand(cell))*(exp(-450.*r)+.15*exp(-52.*r));
+}
+vec3 sky(vec3 ray){
+ vec3 f=pow(abs(ray),vec3(5.));
+ float stars=dot(f,vec3(star(ray.yz*80.),star(ray.xz*80.),star(ray.xy*80.)));
+ float halo=pow(max(0.,dot(ray,normalize(vec3(-.05,-1.,-.5)))),8.);
+ return vec3(.008,.011,.033)+halo*vec3(.19,.126,.39)+stars*.85;
+}
+// Apply only to the final display colour, after lighting and tone mapping.
+uniform vec3 colorRamp[6];
+vec3 gradePalette(vec3 rgb){
+ if(palette<4)return rgb;
+ vec3 c=clamp(rgb,0.,1.);
+ float value=sqrt(dot(c*c,vec3(.27,.53,.20)));
+ float t=5.*mix(value,max(c.r,max(c.g,c.b)),.13);
+ int i=min(4,int(t));
+ return mix(colorRamp[i],colorRamp[i+1],t-float(i));
+}
+
+void main(){
+ vec2 uv=(2.*(gl_FragCoord.xy+jitter)-res)/res.y;
+ vec3 rd=cam*normalize(vec3(uv,fov));
+ float t=.15,e=.001,steps=0.,lod=.01;
+ float farT=clamp(size*16.,16.,79.);
+ float cone=1./(fov*clamp(res.y,500.,1040.));
+ for(int i=0;i<95;i++){
+  e=t*cone;
+  lod=e*10.5;
+  float d=world(rd*t,lod);
+  if(d<e||t>farT)break;
+  t+=d;steps++;
+ }
+ vec3 bg=sky(rd),c=bg;
+ if(t<farT && steps<95.){
+  vec3 p=rd*t;
+  vec3 n=normal(p,e*1.2,lod);
+  vec3 ref=reflect(rd,n);
+  vec3 lamp=normalize(vec3(-.73,.47,-.52));
+  float sun=.5+.5*dot(n,lamp);
+  float ao=.4*occ(p,n,e*10.,lod)+.35*occ(p,n,e*39.,lod)+.25*occ(p,n,e*118.,lod);
+  vec3 lightDir=normalize(lamp-rd*.65);
+  float lit=.5*occ(p,lightDir,e*60.,lod)+.5*occ(p,lightDir,e*210.,lod);
+  ao=pow(ao,1.65)*exp(-.031*max(0.,steps-8.))*(.38+1.23*lit);
+  float rim=pow(1.-clamp(dot(n,-rd),0.,1.),2.);
+  float spec=pow(max(0.,dot(ref,lamp)),24.);
+  vec3 mat=mix(vec3(.32,.093,.68),vec3(.22,.92,1.5),sun*sun);
+  c=mat*(.18+sun*.93)+vec3(.04,.33,.85)*rim;
+  c+=vec3(1.5,1.65,2.)*spec;
+  c+=vec3(1.38,.51,.25)*pow(max(0.,dot(ref,normalize(vec3(.93,.78,.54)))),10.);
+  c*=ao;
+  float fog=smoothstep(3.3,farT,t);
+  c=mix(c,bg+vec3(.11,.082,.23)*(1.-fog),fog);
+ }
+ c=pow(c,vec3(.76));
+ if(palette==1)c=c.bgr*vec3(1.2,.86,.95);
+ if(palette==2)c=vec3(.82*c.b,.44*c.g,.93*c.b+.1*c.r);
+ if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
+ color=vec4(gradePalette(c),1.);
+}
+`);
+  for(const name of ['size','centers','copies','periodic'])dGPU.u[name]=gl.getUniformLocation(dGPU.p,name);
+ }
+ const {u,p}=dGPU;
+ let k=level,rad=1,pos=dPos;
+ while(k&&rad<100){
+  pos=add(dFrames[k].anchor,pos,1/D_BASE);
+  rad*=D_BASE;k--;
+ }
+ const view=rad*Math.max(.225/clearance,D_BASE**(-level));
+ const centers=[];
+ for(const node of dFrames[k].cells){
+  const rel=add(pos,node.c,-1);
+  if(!k||len(rel)<D_R+100/view)centers.push(...rel);
+ }
+ gl.useProgram(p);
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
+ gl.uniform3fv(u.centers,centers);gl.uniform1i(u.copies,centers.length/3);
+ gl.uniform1f(u.size,view);gl.uniform1f(u.periodic,k?0:D_PERIOD);
+ gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
+ gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
+ const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
+ gl.uniform2fv(u.jitter,jitter);gl.disable(gl.DEPTH_TEST);
+ if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
+ else gl.disable(gl.BLEND);
+ gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.BLEND);gl.useProgram(program);
+}
+
+
+// Icosahedral sphere inversions. Neighbouring outer mirrors meet at pi/4,
+// each meets the central mirror at pi/4. The fivefold axis is a vertex.
+const F5_A=1/Math.hypot(1,PHI),F5_B=PHI*F5_A;
+const F5_R2=(F5_A/Math.cos(Math.PI/8))**2,F5_BOUND=Math.sqrt(1-F5_R2);
+const F5_T=Math.sqrt(1-.5*F5_R2)-Math.sqrt(.5*F5_R2);
+const F5_H=(F5_A+F5_B)/Math.sqrt(3);
+const F5_Q=(1-F5_R2+F5_T**2)/(2*F5_H), F5_S=Math.sqrt(F5_Q**2-F5_T**2);
+const f5Zero=[0,0,0],f5Basis=[[1,0,0],[0,1,0],[0,0,1]];
+let f5Frames,f5Local,f5View,f5Start,f5GPU;
+function f5Vertex(v){
+ const [x,y,z]=v.map(Math.abs);
+ const a=y+PHI*z,b=x+PHI*y,c=z+PHI*x;
+ const best=Math.max(a,b,c);
+ const u=best===a?[0,F5_A,F5_B]:best===b?[F5_A,F5_B,0]:[F5_B,0,F5_A];
+ return u.map((e,i)=>v[i]<0?-e:e);
+}
+function f5Face(v){
+ const [x,y,z]=v.map(Math.abs),g=PHI-1;
+ const a=PHI*y+g*z,b=PHI*x+g*y,c=PHI*z+g*x;
+ const best=Math.max(a,b,c,x+y+z);
+ const u=best===a?[0,PHI,g]:best===b?[PHI,g,0]:best===c?[g,0,PHI]:[1,1,1];
+ return u.map((e,i)=>(v[i]<0?-e:e)*F5_Q/Math.sqrt(3));
+}
+// Homogeneous point (y,u,w) = (x, |x|², 1) up to scale. A sphere
+// inversion is linear on these coordinates, including at its pole.
+function f5Reflect(v,c,r2,k){
+ const d=(v.u-2*dot(v.y,c)+k*v.w)/r2;
+ v.y=add(v.y,c,d);v.u+=k*d;v.w+=d;
+}
+function f5Eval(frame,x){
+ const {p,b,axes,flip}=frame;
+ function lift(v,l,w){
+  const a=kApply(axes,add(v,b,l));
+  w+=2*dot(v,b)+dot(b,b)*l;
+  const u=dot(p,p)*w+2*dot(p,a)+l;
+  return {y:add(a,p,w),u:flip?w:u,w:flip?u:w};
+ }
+ const point=lift(x,dot(x,x),1),inf=lift(f5Zero,1,0);
+ const tangent=f5Basis.map((e,i)=>lift(e,2*x[i],0));
+ const vectors=[point,inf,...tangent];
+ for(let i=0;i<96;i++){
+  const c=f5Vertex(point.y);
+  const a=(point.u+point.w-2*dot(c,point.y))/F5_R2;
+  const h=point.u/(F5_T*F5_T);
+  if(Math.min(a,h)>=point.w*(1-1e-13))break;
+  const inner=h<a;
+  for(const v of vectors){
+   if(inner)[v.u,v.w]=[F5_T*F5_T*v.w,v.u/(F5_T*F5_T)];
+   else f5Reflect(v,c,F5_R2,1-F5_R2);
+  }
+  // Project back onto the null cone before the next magnification.
+  if(point.w>point.u)point.u=dot(point.y,point.y)/point.w;
+  else point.w=dot(point.y,point.y)/point.u;
+ }
+ // In the reduced cell the exterior and 20 face balls are empty.
+ // Pull their quadratic equations back, solving for the nearer root.
+ const face=f5Face(point.y);
+ const outer=v=>(v.u-(1-F5_R2)*v.w)/(2*F5_BOUND);
+ const hole=v=>(2*dot(face,v.y)-v.u-F5_T*F5_T*v.w)/(2*F5_S);
+ const dist=f=>2*f(point)/(1+Math.sqrt(Math.max(0,1+4*f(point)*f(inf))));
+ const gap=Math.max(dist(outer),dist(hole));
+ const swap=point.u>point.w,weight=v=>swap?v.u:v.w;
+ const scale=weight(point),pos=mul(point.y,1/scale);
+ const cols=tangent.map(v=>add(v.y,pos,-weight(v)));
+ const X=unit(cols[0]),Y=unit(add(cols[1],X,-dot(cols[1],X))),Z=cross(X,Y);
+ return {p:pos,b:tangent.map(v=>weight(v)*.5),axes:[X,Y,dot(cols[2],Z)<0?mul(Z,-1):Z],
+         flip:swap,scale,gap};
+}
+// Each saved chart has a Euclidean offset and a uniform scale relative
+// to its parent. Reuse that parent on exit instead of undoing long
+// products of inversions in floating point.
+function f5Locate(){
+ for(;;){
+  const root=f5Frames.at(-1);
+  f5View=f5Eval(root,f5Local);
+  if(f5View.scale<.125){
+   f5Frames.push({...f5View,offset:f5Local,log:root.log-Math.log2(f5View.scale)});
+   f5Local=f5Zero;
+  }else if(f5Frames.length>1 && f5View.scale>2){
+   f5Local=add(root.offset,f5Local,root.scale);f5Frames.pop();
+  }else{
+   level=root.log;clearance=f5View.gap;
+   return;
+  }
+ }
+}
+function initFive(){
+ const axis=[0,F5_A,F5_B],side=[0,F5_B,-F5_A];
+ const dist=Math.hypot(.85,Math.max(1.90,1.39*innerHeight/innerWidth));
+ f5Local=mul(unit(add(add(axis,side,.078),[1,0,0],-.079)),dist);
+ const aim=mul(side,-.108);
+ front=unit(add(aim,f5Local,-1));right=unit(cross(front,side));up=cross(right,front);
+ f5Frames=[{p:f5Zero,b:f5Zero,axes:f5Basis,flip:false,log:0}];
+ f5Locate();f5Start=clearance;
+}
+function travelFive(dir,delta){
+ const steps=Math.ceil(delta/.065);
+ for(let i=0;i<steps;i++){
+  const oldLevel=level,oldGap=clearance;
+  // Avoid exponential drift into empty space outside the entire system.
+  const step=(level===0?Math.min(12,oldGap):oldGap)*delta/steps;
+  f5Local=add(f5Local,dir,step);
+  f5Locate();
+  // Adjacent cells can choose different empty balls. The previous ball
+  // still guarantees oldGap-step. Limit growth by the same travel distance.
+  const ratio=2**(level-oldLevel);
+  clearance=Math.min((oldGap+step)*ratio,Math.max((oldGap-step)*ratio,clearance));
+ }
+}
+function renderFive(width,height,sample=0){
+ if(!f5GPU){
+  f5GPU=iceProgram(`#version 300 es
+  void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,`#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 res,jitter,vertex;
+uniform float fov,radius;
+uniform int palette;
+uniform bool flip;
+uniform vec3 origin,bend;
+uniform mat3 cam,axis;
+uniform vec4 geometry;
+out vec4 color;
+const float phi=1.61803398875;
+vec3 nearest(vec3 y){
+ vec3 a=abs(y);
+ vec3 d=a+phi*a.yzx;
+ vec3 v=d.x>=max(d.y,d.z)?vec3(vertex,0.):d.y>=d.z?vec3(0.,vertex):vec3(vertex.y,0.,vertex.x);
+ return mix(v,-v,lessThan(y,vec3(0.)));
+}
+vec3 face(vec3 y){
+ vec3 a=abs(y);
+ vec3 d=phi*a+(phi-1.)*a.yzx;
+ vec3 v=vec3(phi,phi-1.,0.);
+ v=d.x>=max(d.y,d.z)?v:d.y>=d.z?v.zxy:v.yzx;
+ if(dot(a,vec3(1.))>max(d.x,max(d.y,d.z)))v=vec3(1.);
+ return mix(v,-v,lessThan(y,vec3(0.)))*geometry.z;
+}
+// Columns are the ray sample and the image of infinity. The latter
+// gives the curvature of the empty ball in the camera's coordinates.
+float world(vec3 v,float px){
+ float R2=geometry.x,T2=geometry.y,K=1.-R2;
+ vec3 x=v*radius;
+ vec2 l=vec2(dot(x,x),1.);
+ vec2 w=vec2(1.+2.*dot(x,bend),0.)+dot(bend,bend)*l;
+ vec3 b=axis*bend;
+ vec3 a=axis*x+b*l.x;
+ vec2 u=dot(origin,origin)*w+2.*vec2(dot(origin,a),dot(origin,b))+l;
+ vec3 y=origin*w.x+a,z=origin*w.y+b;
+ if(flip){vec2 tmp=w;w=u;u=tmp;}
+ for(int i=0;i<56;i++){
+  vec3 c=nearest(y);
+  vec2 e=(u+K*w-2.*vec2(dot(c,y),dot(c,z)))/R2;
+  if(e.x>=0. && u.x>=T2*w.x)break;
+  if(u.x<T2*(e.x+w.x)){
+   vec2 tmp=u;u=T2*w;w=tmp/T2;
+  }else{
+   y+=e.x*c;z+=e.y*c;u+=K*e;w+=e;
+  }
+  if(max(w.x,u.x)<px*radius*.6)return 0.;
+  if(w.x>u.x)u.x=dot(y,y)/w.x;else w.x=dot(y,y)/u.x;
+ }
+ vec3 q=face(y);
+ vec2 exterior=(u-K*w)/sqrt(K);
+ vec2 opening=(2.*vec2(dot(q,y),dot(q,z))-u-T2*w)/geometry.w;
+ float de=exterior.x/(1.+sqrt(max(0.,1.+exterior.x*exterior.y)));
+ float dh=opening.x/(1.+sqrt(max(0.,1.+opening.x*opening.y)));
+ return max(de,dh)/radius;
+}
+vec3 normal(vec3 p,float h){
+ vec2 a=vec2(h,0.);
+ return normalize(vec3(world(p+a.xyy,h*.1)-world(p-a.xyy,h*.1),
+                       world(p+a.yxy,h*.1)-world(p-a.yxy,h*.1),
+                       world(p+a.yyx,h*.1)-world(p-a.yyx,h*.1))+vec3(1.e-10));
+}
+float occ(vec3 p,vec3 n,float h){return clamp(world(p+n*h,h*.1)/h,0.,1.);}
+// Apply only to the final display colour, after lighting and tone mapping.
+uniform vec3 colorRamp[6];
+vec3 gradePalette(vec3 rgb){
+ if(palette<4)return rgb;
+ vec3 c=clamp(rgb,0.,1.);
+ float value=sqrt(dot(c*c,vec3(.27,.53,.20)));
+ float t=5.*mix(value,max(c.r,max(c.g,c.b)),.13);
+ int i=min(4,int(t));
+ return mix(colorRamp[i],colorRamp[i+1],t-float(i));
+}
+
+void main(){
+ vec2 uv=(2.*(gl_FragCoord.xy+jitter)-res)/res.y;
+ vec3 rd=cam*normalize(vec3(uv,fov));
+ float t=.998,eps=.001,steps=0.;
+ bool hit=false;
+ for(int i=0;i<110;i++){
+  eps=t*1.14/(fov*clamp(res.y,460.,1220.));
+  float d=world(rd*t,eps);
+  if(d<eps){hit=true;break;}
+  t+=d*.985;
+  if(t>600.)break;
+  steps++;
+ }
+ vec3 sky=mix(vec3(.0016,.003,.009),vec3(.023,.039,.066),exp(-2.8*dot(uv,uv)));
+ vec3 col=sky;
+ if(hit){
+  vec3 p=rd*t;
+  vec3 n=normal(p,eps*1.8);
+  vec3 light=cam*normalize(vec3(-.58,.73,-.36));
+  float ao=.32*occ(p,n,eps*5.)+.36*occ(p,n,eps*18.)+.32*occ(p,n,eps*62.);
+  ao=pow(ao,2.0)*exp(-.052*max(0.,steps-5.));
+  vec3 refl=reflect(rd,n);
+  float key=clamp(.38+.62*dot(n,light),0.,1.);
+  float rim=pow(1.-clamp(dot(n,-rd),0.,1.),2.);
+  float edge=max(0.,dot(n,cam*normalize(vec3(.83,.12,.56))));
+  float shine=pow(max(0.,dot(refl,light)),19.);
+  vec3 clay=mix(vec3(.25,.054,.035),vec3(1.,.756,.535),smoothstep(.0,.76,key));
+  col=clay*(.15+1.02*key*key)+vec3(.024,.016,.025);
+  col+=vec3(1.,.86,.62)*(.15*rim+.48*shine)+vec3(.19,.44,.81)*edge*edge;
+  float shade=clamp(dot(n,cam*vec3(.24,-.88,.38)),0.,1.);
+  col+=vec3(.68,.137,.045)*shade*shade;
+  col*=ao;
+  col=mix(col,sky,.86*smoothstep(1.6,8.,log2(t)));
+  if(palette==1)col*=vec3(1.45,.55,.44);
+  if(palette==2)col=vec3(.77*col.r,.62*col.g,.95*col.r+.35*col.b);
+  if(palette==3)col=vec3(dot(col,vec3(.31,.55,.14)));
+ }
+ col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
+ color=vec4(gradePalette(pow(col,vec3(.4545))),1.);
+}
+`);
+  for(const name of ['origin','bend','axis','radius','flip','geometry','vertex'])
+   f5GPU.u[name]=gl.getUniformLocation(f5GPU.p,name);
+ }
+ const {u,p}=f5GPU;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.useProgram(p);
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+ gl.viewport(0,0,width,height);
+ gl.uniformMatrix3fv(u.axis,false,f5View.axes.flat());gl.uniform3fv(u.origin,f5View.p);
+ gl.uniform3fv(u.bend,f5View.b);gl.uniform1i(u.flip,+f5View.flip);
+ gl.uniform1f(u.radius,clearance/f5View.scale);
+ gl.uniform4f(u.geometry,F5_R2,F5_T**2,F5_Q/Math.sqrt(3),F5_S);
+ gl.uniform2f(u.vertex,F5_A,F5_B);
+ gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
+ gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
+ const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]];
+ gl.uniform2fv(u.jitter,jitter[sample]);gl.disable(gl.DEPTH_TEST);
+ if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
+ else gl.disable(gl.BLEND);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.disable(gl.BLEND);gl.useProgram(program);
+}
+
+// Carambollage, Torsten Stier (taurus arts), CC BY-SA 4.0.
+// https://www.imaginary.org/tr/node/2364 — adaptation for free flight.
+// A fixed-point reference orbit keeps the 22 Amazing Surf folds intact.
+// Only the expanding Julia tail needs extra iterations as we approach it.
+const caEye=[.625446326708383,1.43932400411404,1.08615159733262];
+const caAim=[-.127663405813447,.266872639193013,.369266883299123];
+const caTop=[-.246300459456469,-.385501647331262,.889226947171764];
+const caBasis=[[1,0,0],[0,1,0],[0,0,1]];
+let caCoord,caBits,caOne,caBox,caJulia,caShift,caCenter,caBounds,caStart,caGPU;
+function caPrecision(bits){
+ const shift=BigInt(bits-caBits);
+ caCoord=caCoord.map(x=>x<<shift);
+ caBits=bits;caOne=1n<<BigInt(bits);
+ caBox=985n*caOne/1000n;caJulia=11n*caOne/10n;
+ caShift=9n*caOne/4000n;caCenter=5n*caShift;
+ caBounds=[143191724840567n*caOne/100000000000000n,31n*caOne/20n,-5n*caOne/32n];
+}
+function caNumber(x,zoom=0){
+ const shift=Math.max(0,caBits-zoom-120);
+ return Number(x>>BigInt(shift))*2**(shift+zoom-caBits);
+}
+function caClip(){
+ return [caCoord[1]-caBounds[0],caCoord[2]-caBounds[1],caBounds[2]-caCoord[2]].map(x=>caNumber(x,level));
+}
+function caFold(x,b){return x>b?2n*b-x:x< -b?-2n*b-x:x}
+function caOrbit(forView=false){
+ let [x,y,z]=caCoord,log=0,axes=caBasis,bend=[0,0,0],tone=0;
+ const unit2=caOne*caOne;
+ // Past the first 22 folds, even the slowest branch expands by 6/5.
+ // Stop as soon as the tail can never invert again (|z| >= 1).
+ const stop=22+Math.ceil((level+39)/Math.log2(1.2));
+ const logRadius=forView?Math.log2(clearance)-level:0;
+ for(let i=0;i<stop;i++){
+  if(forView && (logRadius+log>=-11 || (i>=22 && (z>=caOne||z<=-caOne)))){
+   return {origin:[caNumber(x),caNumber(y),caNumber(z)],radius:2**(logRadius+log),
+     axes,bend,tone,remaining:Math.max(0,22-i),inv:2**(-log)};
+  }
+  if(i>=22 && (z>=caOne||z<=-caOne))break;
+  // With both folded coordinates in [0.88,1.32] in absolute value,
+  // the whole future orbit stays outside the unit sphere.
+  if(i>=22 && !forView){
+   const a=x<0n?-x:x,h=y<0n?-y:y;
+   if(a*25n>=22n*caOne && a*25n<=33n*caOne && h*25n>=22n*caOne && h*25n<=33n*caOne){
+    const zoom=Math.floor(level-log);
+    return Math.abs(caNumber(z-caCenter,zoom))*2**(level-log-zoom);
+   }
+  }
+  const first=i<22,b=first?caBox:caJulia;
+  const xx=caFold(x,b),yy=caFold(y,b);
+  if(forView && (xx!==x||yy!==y))axes=axes.map(e=>[xx===x?e[0]:-e[0],yy===y?e[1]:-e[1],e[2]]);
+  x=xx;y=yy;
+  const r2=x*x+y*y+z*z;
+  const num=first?1n:6n,den=first?1n:5n;
+  if(r2<unit2 && r2>0n){
+   const v=[caNumber(x),caNumber(y),caNumber(z)];
+   const q=dot(v,v);
+   if(forView){
+    bend=axes.map((e,j)=>bend[j]*q+dot(e,v));
+    axes=axes.map(e=>add(e,v,-2*dot(e,v)/q));
+   }
+   log-=Math.log2(q);
+   const a=unit2*num,d=r2*den;
+   x=x*a/d;y=y*a/d;z=z*a/d;
+  }else if(!first){
+   x=x*num/den;y=y*num/den;z=z*num/den;
+  }
+  if(first){
+   [x,z]=[z,-x];
+   if(forView)axes=axes.map(e=>[e[2],e[1],-e[0]]);
+   if(i===21 && forView)tone=.37*Math.log1p(10*2**-log)+.085*Math.sin(4*caNumber(x)+2*caNumber(y))+.06*Math.cos(6*caNumber(y))+.116;
+  }else{
+   z-=caShift;log+=Math.log2(1.2);
+   if(forView)bend=mul(bend,1/1.2);
+  }
+ }
+ // Beyond the inversion sphere, z -> 1.2 z - .00225 has fixed height .01125.
+ return Math.abs(caNumber(z-caCenter))*2**(level-log);
+}
+function caLocate(previous=0,step=0){
+ let gap=Math.max(caOrbit(),...caClip());
+ if(previous)gap=Math.max(previous-1.6*step,Math.min(previous+1.6*step,gap));
+ clearance=gap;
+ if(clearance<.0625 || (level>0 && clearance>1)){
+  const next=Math.max(0,level-Math.floor(Math.log2(clearance))-2);
+  clearance*=2**(next-level);level=next;
+  if(caBits-level<68 || (caBits>112 && caBits-level>144))
+   caPrecision(Math.max(112,Math.ceil((level+80)/32)*32));
+ }
+}
+function initCarambollage(){
+ level=0;caBits=0;caCoord=[0n,0n,0n];caPrecision(112);
+ caCoord=caEye.map(v=>BigInt(Math.round(v*2**52))<<60n);
+ front=unit(add(caAim,caEye,-1));right=unit(cross(front,caTop));up=cross(right,front);
+ caLocate();caStart=clearance*2**(-level);
+}
+function travelCarambollage(dir,delta){
+ const steps=Math.ceil(delta/.055);
+ for(let i=0;i<steps;i++){
+  const step=Math.min(clearance,4)*delta/steps;
+  caCoord=caCoord.map((x,j)=>x+(BigInt(Math.round(dir[j]*step*2**60))<<BigInt(caBits-level-60)));
+  caLocate(clearance,step);
+ }
+}
+function renderCarambollage(width,height,sample=0){
+ if(!caGPU){
+  caGPU=iceProgram(`#version 300 es
+  void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,`#version 300 es
+precision highp float;
+precision highp int;
+uniform vec2 res,jitter;
+uniform mat3 cam,axes;
+uniform vec3 eye,bend,bounds;
+uniform float fov,radius,weight,tone,depth;
+uniform int remain,palette;
+uniform bool moving;
+out vec4 color;
+float tint;
+float caSign;
+
+// Transport offsets through the already resolved reflections and inversions.
+// Radius and all returned distances are relative to the current flight scale.
+float caField(vec3 p,float eps){
+ vec3 x=p*radius;
+ float l=dot(x,x);
+ float d=max(1.e-20,1.+2.*dot(bend,x)+dot(bend,bend)*l);
+ vec3 z=eye+axes*(x+l*bend)/d;
+ float inv=d/radius;
+ float clip=max(bounds.x+p.y,max(bounds.y+p.z,bounds.z-p.z));
+ tint=tone;
+ if(remain>0){
+  float scale=weight;
+  for(int i=0;i<22;i++){
+   if(i>=remain)break;
+   z.xy=2.*clamp(z.xy,-.985,.985)-z.xy;
+   float r=clamp(dot(z,z),1.e-20,1.);
+   inv*=r;scale*=r;
+   z/=r;z.xz=vec2(z.z,-z.x);
+  }
+  tint=.37*log(1.+scale*10.)+.085*sin(4.*z.x+2.*z.y)+.06*cos(6.*z.y)+.116;
+ }
+ // Once |z.z| exceeds 1, height relative to .01125 grows exactly
+ // like the derivative. Otherwise stop when tail error is subpixel.
+ for(int i=0;i<106;i++){
+  if(abs(z.z)>=1. || inv*.01125<eps*.12 || all(lessThanEqual(abs(abs(z.xy)-1.1),vec2(.21999))))break;
+  z.xy=2.*clamp(z.xy,-1.1,1.1)-z.xy;
+  float r=clamp(dot(z,z),1.e-20,1.)/1.2;
+  z/=r;inv*=r;z.z-=.00225;
+ }
+ float signedHeight=(z.z-.01125)*inv;
+ caSign=signedHeight<0. && clip<abs(signedHeight)?-1.:1.;
+ return max(abs(signedHeight),clip);
+}
+float caSide(vec3 p,float h){
+ float g=caField(p,h);
+ return g*caSign;
+}
+vec3 caNormal(vec3 p,float h){
+ vec2 e=vec2(h,0.);
+ return normalize(vec3(caSide(p+e.xyy,h*.04)-caSide(p-e.xyy,h*.04),
+   caSide(p+e.yxy,h*.04)-caSide(p-e.yxy,h*.04),
+   caSide(p+e.yyx,h*.04)-caSide(p-e.yyx,h*.04))+vec3(1.e-12));
+}
+// Apply only to the final display colour, after lighting and tone mapping.
+uniform vec3 colorRamp[6];
+vec3 gradePalette(vec3 rgb){
+ if(palette<4)return rgb;
+ vec3 c=clamp(rgb,0.,1.);
+ float value=sqrt(dot(c*c,vec3(.27,.53,.20)));
+ float t=5.*mix(value,max(c.r,max(c.g,c.b)),.13);
+ int i=min(4,int(t));
+ return mix(colorRamp[i],colorRamp[i+1],t-float(i));
+}
+
+void main(){
+ vec2 uv=(2.*(gl_FragCoord.xy+jitter)-res)/res.y;
+ vec3 rd=cam*normalize(vec3(uv,fov));
+ float t=.12,h=.0001,steps=0.;
+ vec3 p;
+ bool hit=false;
+ float footprint=(moving?1.18:.69)/(fov*res.y);
+ float limit=exp2(clamp(depth+3.32,3.,10.));
+ for(int i=0;i<240;i++){
+  p=rd*t;h=footprint*t;
+  float g=caField(p,h);
+  if(g<h){hit=true;break;}
+  t+=g*.43;steps+=smoothstep(1.,3.,g/h);
+  if(t>limit)break;
+ }
+ vec3 sky=mix(vec3(.022,.043,.071),vec3(.084,.157,.19),smoothstep(-.16,.3,rd.z));
+ vec3 col=sky;
+ if(hit){
+  float region=tint;
+  vec3 n=caNormal(p,h*2.);
+  if(dot(n,rd)>0.)n=-n;
+  p-=n*min(h,caField(p,h*.06));
+  vec3 sun=normalize(vec3(-.8,-.24,.48));
+  float light=clamp(.32+.68*dot(n,sun),0.,1.);
+  float ao=0.;
+  for(int i=1;i<=4;i++){
+   float s=h*pow(2.7,float(i));
+   ao+=.25*clamp(caField(p+s*n,h*.12)/s,0.,1.);
+  }
+  float r=clamp(region*.85,0.,.82);
+  vec3 mat=mix(vec3(.74,.081,.017),vec3(1.,.77,.32),smoothstep(.105,.39,r));
+  mat=mix(mat,vec3(.16,.56,.43),smoothstep(.42,.7,r));
+  float shadow=1.,s=h*5.;
+  for(int j=0;j<22;j++){
+   if(moving&&j>5)break;
+   float g=caField(p+n*h*2.+sun*s,h*.15);
+   shadow=min(shadow,9.*g/s);
+   s+=max(h*2.,g*.92);
+   if(shadow<.02||s>2.)break;
+  }
+  // Colour fine detail with the Julia orbit. Weight consecutive folds
+  // by their physical size so colour remains continuous at chart changes.
+  if(depth>9. && remain==0){
+   vec3 x=p*radius;
+   float l=dot(x,x),d=max(1.e-20,1.+2.*dot(bend,x)+dot(bend,bend)*l);
+   vec3 z=eye+axes*(x+l*bend)/d;
+   float scale=d/radius,vein=0.,patina=0.,weightSum=.0001;
+   for(int j=0;j<76;j++){
+    vec2 a=abs(abs(z.xy)-1.1);
+    float k=exp(-3.5*pow(abs(log2(scale)-1.35),2.));
+    float ring=length(abs(abs(z.xy)-1.187)-.096);
+    vein+=k*exp(-450.*abs(ring-.027));
+    patina+=k*exp(-1740.*ring*ring);
+    weightSum+=k;
+    z.xy=2.*clamp(z.xy,-1.1,1.1)-z.xy;
+    float q=clamp(dot(z,z),1.e-15,1.)/1.2;
+    scale*=q;z/=q;z.z-=.00225;
+    if(scale<.01)break;
+   }
+   float fade=smoothstep(9.,18.,depth);
+   mat=mix(mat,vec3(.065,.53,.44),fade*smoothstep(.12,.62,patina/weightSum));
+   mat=mix(mat,vec3(1.,.74,.31),fade*smoothstep(.055,.32,vein/weightSum));
+  }
+  vec3 ref=reflect(rd,n);
+  float gloss=pow(max(0.,dot(ref,sun)),22.);
+  float rim=pow(1.-clamp(dot(n,-rd),0.,1.),3.);
+  float fill=max(0.,dot(n,vec3(.3,.73,.54)));
+  col=mat*(.14+light*light*(.17+shadow*.88)+.21*fill)+vec3(.56,.49,.31)*gloss;
+  col+=vec3(.09,.17,.22)*rim*fill;
+  col*=(.28+.72*pow(ao,1.45))*exp(-.011*max(steps-18.,0.));
+  float fog=1.-exp(-.038*pow(10.*t/limit,2.)-.019*pow(max(0.,log2(t)-1.5),2.));
+  col=mix(col,sky,fog);
+ }
+ if(palette==1)col=col.rbg*vec3(1.25,.68,.49);
+ if(palette==2)col=vec3(.72*col.g+.32*col.r,.32*col.r+.17*col.g,.86*col.r+.44*col.b);
+ if(palette==3)col=vec3(dot(col,vec3(.31,.55,.14)));
+ color=vec4(gradePalette(pow(clamp(col,0.,1.),vec3(.4545))),1.);
+}
+`);
+  for(const name of ['eye','bend','axes','radius','remain','weight','tone','bounds','depth','moving'])
+   caGPU.u[name]=gl.getUniformLocation(caGPU.p,name);
+ }
+ const {u,p}=caGPU,v=caOrbit(true);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.useProgram(p);
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+ gl.viewport(0,0,width,height);
+ gl.uniformMatrix3fv(u.axes,false,v.axes.flat());gl.uniform3fv(u.eye,v.origin);
+ gl.uniform3fv(u.bend,v.bend);gl.uniform1f(u.radius,v.radius);
+ gl.uniform1i(u.remain,v.remaining);gl.uniform1f(u.weight,v.inv);gl.uniform1f(u.tone,v.tone);
+ gl.uniform3fv(u.bounds,caClip().map(x=>Math.max(-1e6,Math.min(1e6,x/clearance))));
+ gl.uniform1f(u.depth,level-Math.log2(clearance));gl.uniform1i(u.moving,+(sample===0&&changed));
+ gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
+ gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
+ const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]];
+ gl.uniform2fv(u.jitter,jitter[sample]);gl.disable(gl.DEPTH_TEST);
+ if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
+ else gl.disable(gl.BLEND);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.disable(gl.BLEND);gl.useProgram(program);
+}
+
+// Six equally spaced sRGB stops per swatch, shared by CSS and WebGL.
+const colorRamps=[
+ ['Solstice', '#020406 #071419 #13505a #66c4be #fff3cc #c08644'],
+ ['Eclipse', '#030509 #09141f #23607a #8dd6df #f8dc9c #c07235'],
+ ['Iris', '#06060f #10112a #4325a4 #ae8cff #fff0df #ff8b56'],
+ ['Lagoon', '#03121e #063451 #076e8d #20d1c5 #d2ffce #ffc26c'],
+ ['Ember', '#0f0610 #351127 #8e1a45 #f34e32 #ffae45 #fff0cb'],
+ ['Glacier', '#040917 #0d1d46 #2248af #4b98ff #85eafa #f6ffff'],
+ ['Orchid', '#100819 #320f48 #79237e #df3584 #ff9a93 #fff0be'],
+ ['Classic', '#030817 #10183b #274b96 #38bdce #ffdbab #ed715f']
+].map(([name,hex])=>{
+ const stops=hex.split(' ');
+ const rgb=new Float32Array(stops.flatMap(s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255)));
+ return {name,stops,rgb};
+});
+const rampStart=4; // The native map colour and the three original effects.
+function sendPalette(u){
+ gl.uniform1i(u.palette,palette);
+ if(palette>=rampStart && u.colorRamp)gl.uniform3fv(u.colorRamp,colorRamps[palette-rampStart].rgb);
 }
 
 const $=id=>document.getElementById(id);
@@ -1332,10 +2227,13 @@ const worlds=[
  {key:'bakir',symbol:'#cave',info:'oldInfo',color:'Bakır ve buz',base:3,initial:()=>startRadius,init,travel,render},
  {key:'koch',symbol:'#flake',info:'iceInfo',color:'Kutup buzu',base:3,initial:()=>iceStart,init:initIce,travel:travelIce,render:renderIce},
  {key:'sierpinski',symbol:'#pyramid',info:'pyramidInfo',color:'Kehribar',base:2,initial:()=>tetraStart,init:initTetra,travel:travelTetra,render:renderTetra},
- {key:'kleinian',symbol:'#klein',info:'kleinInfo',color:'Zümrüt',base:2,initial:()=>kStart,init:initKlein,travel:travelKlein,render:renderKlein}
+ {key:'kleinian',symbol:'#klein',info:'kleinInfo',color:'Zümrüt',base:2,initial:()=>kStart,init:initKlein,travel:travelKlein,render:renderKlein},
+ {key:'dodecahedron',symbol:'#dodec',info:'dodecInfo',color:'Safir',base:D_BASE,initial:()=>dStart,init:initDodeca,travel:travelDodeca,render:renderDodeca},
+ {key:'kleinian5',symbol:'#five',info:'fiveInfo',color:'Fildişi ve mercan',base:2,initial:()=>f5Start,init:initFive,travel:travelFive,render:renderFive},
+ {key:'carambollage',symbol:'#caram',info:'caramInfo',color:'Mercan ve yeşim',base:2,initial:()=>caStart,init:initCarambollage,travel:travelCarambollage,render:renderCarambollage,angle:innerWidth<innerHeight?68:53,motionBudget:260000}
 ];
 let map=worlds.findIndex(w=>'#'+w.key===location.hash);
-if(map<0)map=3;
+if(map<0)map=worlds.length-1;
 worlds[map].init();
 fov=1/Math.tan(70*Math.PI/360);
 const keys=new Set();
@@ -1426,7 +2324,7 @@ function frame(now){
   $('zoom').innerHTML=magnification();
   document.body.classList.toggle('flying',!!$('reticle').checked && (keys.size>0||!!wheel||!!dragging||!!turning||auto||stick.some(Boolean)));
   if(keys.size||wheel||dragging||turning||auto||stick.some(Boolean))hintOff();
-  draw([budget,350000,1750000][quality],0);
+  draw([Math.min(budget,worlds[map].motionBudget??budget),350000,1750000][quality],0);
   changed=false;
  }else if(now-lastMotion>175 && sample<(map===1?1:(quality===1?5:9))){
   document.body.classList.remove('flying');
@@ -1475,8 +2373,26 @@ $('order').onchange=e=>{
  kleinOrder(Number(e.target.value));
  if(worlds[map].key==='kleinian'){release();setAuto(false);initKlein();changed=true;}
 };
-$('palette').oninput=e=>{palette=e.target.selectedIndex;changed=true};
-$('angle').oninput=e=>{fov=1/Math.tan(+e.target.value*Math.PI/360);$('angleValue').value=e.target.value+'°';changed=true};
+const paletteButtons=colorRamps.map(({name,stops},i)=>{
+ const index=rampStart+i;
+ $('palette').add(new Option(name,name));
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=name;
+ button.style.setProperty('--ramp','linear-gradient(100deg,'+stops.join(',')+')');
+ button.onclick=()=>setPalette(index);
+ $('paletteGrid').append(button);
+ return button;
+});
+function setPalette(index){
+ palette=index;
+ $('palette').selectedIndex=index;
+ paletteButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i+rampStart===index)));
+ changed=true;
+}
+$('palette').oninput=e=>setPalette(e.target.selectedIndex);
+let customAngle=false;
+$('angle').oninput=e=>{customAngle=true;fov=1/Math.tan(+e.target.value*Math.PI/360);$('angleValue').value=e.target.value+'°';changed=true};
 $('quality').onchange=e=>{quality=e.target.selectedIndex;changed=true};
 $('reticle').onchange=()=>changed=true;
 $('play').onclick=$('playLabel').onclick=()=>setAuto(!auto);
@@ -1486,7 +2402,7 @@ $('home').onclick=home;$('shot').onclick=shot;$('full').onclick=fullscreen;
 document.addEventListener('fullscreenchange',()=>{
  $('full').querySelector('path').setAttribute('d',document.fullscreenElement?'M9 4v5H4m11-5v5h5m0 6h-5v5M4 15h5v5':'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
 });
-const actions={KeyM:()=>toggleMaps(),Digit1:()=>selectMap(0),Digit2:()=>selectMap(1),Digit3:()=>selectMap(2),Digit4:()=>selectMap(3),Space:()=>setAuto(!auto),KeyR:home,KeyP:shot,KeyF:fullscreen,KeyH:hide,Equal:() =>setSpeed(speed*2),Minus:()=>setSpeed(speed/2),Slash:()=>openPanel('help'),Escape:()=>{setAuto(false);release();document.body.classList.remove('clean')}};
+const actions={KeyM:()=>toggleMaps(),Digit1:()=>selectMap(0),Digit2:()=>selectMap(1),Digit3:()=>selectMap(2),Digit4:()=>selectMap(3),Digit5:()=>selectMap(4),Digit6:()=>selectMap(5),Digit7:()=>selectMap(6),Space:()=>setAuto(!auto),KeyR:home,KeyP:shot,KeyF:fullscreen,KeyH:hide,Equal:() =>setSpeed(speed*2),Minus:()=>setSpeed(speed/2),Slash:()=>openPanel('help'),Escape:()=>{setAuto(false);release();document.body.classList.remove('clean')}};
 addEventListener('keydown',e=>{
  if(isModal()||e.ctrlKey||e.altKey||e.metaKey)return;
  if(!$('mapList').hidden && e.code==='Escape'){toggleMaps(false);return}
@@ -1553,6 +2469,11 @@ function selectMap(index,initial=false){
  toggleMaps(false);
  if(!initial && map===index)return;
  map=index;
+ if(!customAngle){
+  const degrees=worlds[map].angle??70;
+  $('angle').value=degrees;$('angleValue').value=degrees+'°';
+  fov=1/Math.tan(degrees*Math.PI/360);
+ }
  $('mapList').querySelectorAll('button').forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(i===index));
   if(i===index)$('mapButton').querySelector('span').textContent=b.querySelector('span').textContent;
@@ -1561,7 +2482,7 @@ function selectMap(index,initial=false){
  $('kleinOptions').hidden=worlds[map].key!=='kleinian';
  $('palette').options[0].textContent=worlds[map].color;
  worlds.forEach((w,i)=>{$(w.info).hidden=i!==index;$(w.info).open=false;});
- palette=0;$('palette').selectedIndex=0;
+ setPalette(0);
  if(!initial){home();$('mapButton').blur()}
 }
 $('mapButton').onclick=()=>toggleMaps();
