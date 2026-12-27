@@ -1,13 +1,16 @@
-# Katman
+# Sonsuz
 
-Tarayıcıda çalışan fraktal keşif oyunu. WebGL 2 ile çizilir, kurulum gerektirmez.
+Tarayıcıda çalışan 3B fraktal uçuş oyunu. WebGL 2 ile çizilir, kurulum gerektirmez.
 
 **Oyna:** https://mertmerized.github.io/katman/
 
+Haritalar: Bakır Geçitler, Koch Kar Tanesi, Sierpinski Piramidi, Kleinian.
+
 | | Telefon | Bilgisayar |
 |---|---|---|
-| Uç | Sol yarıda sürükle | W A S D |
-| Bak | Sağ yarıda sürükle | Fare veya yön tuşları |
-| Yüksel / alçal | Ok düğmeleri | Boşluk / C |
-| Hızlan | Çift ok düğmesi | Shift |
-| Duraklat | Duraklat düğmesi | Esc |
+| Uç | Sol alttaki kumanda | W A S D |
+| Bak | Ekranı sürükle | Sürükle veya yön tuşları |
+| Otomatik uçuş | Oynat düğmesi | Boşluk |
+| Hız | − / + düğmeleri | − / + |
+| Harita seç | Üstteki harita menüsü | M veya 1–4 |
+| Başa dön | Dock'taki ok | R |
