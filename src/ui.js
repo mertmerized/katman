@@ -1,11 +1,12 @@
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const flightAudio=createFlightAudio();
 const startRadius=clearance;
 const worlds=[
  {key:'bakir',symbol:'#cave',info:'oldInfo',color:'Bakır ve buz',base:3,initial:()=>startRadius,init,travel,render},
  {key:'koch',symbol:'#flake',info:'iceInfo',color:'Kutup buzu',base:3,initial:()=>iceStart,init:initIce,travel:travelIce,render:renderIce},
  {key:'sierpinski',symbol:'#pyramid',info:'pyramidInfo',color:'Kehribar',base:2,initial:()=>tetraStart,init:initTetra,travel:travelTetra,render:renderTetra},
- {key:'kleinian',symbol:'#klein',info:'kleinInfo',color:'Zümrüt',base:2,initial:()=>kStart,init:initKlein,travel:travelKlein,render:renderKlein,steer:kPilot.steer,pose:kPilot.update},
+ {key:'kleinian',symbol:'#klein',info:'kleinInfo',color:'Zümrüt',base:2,initial:()=>kStart,init:initKlein,travel:travelKlein,render:renderKlein},
  {key:'dodecahedron',symbol:'#dodec',info:'dodecInfo',color:'Safir',base:D_BASE,initial:()=>dStart,init:initDodeca,travel:travelDodeca,render:renderDodeca},
  {key:'kleinian5',symbol:'#five',info:'fiveInfo',color:'Fildişi ve mercan',base:2,initial:()=>f5Start,init:initFive,travel:travelFive,render:renderFive},
  {key:'carambollage',symbol:'#caram',info:'caramInfo',color:'Mercan ve yeşim',base:2,initial:()=>caStart,init:initCarambollage,travel:travelCarambollage,render:renderCarambollage,angle:innerWidth<innerHeight?68:53,motionBudget:260000}
@@ -13,7 +14,7 @@ const worlds=[
 for(const world of worlds){
  const renderScene=world.render,reset=world.init;
  world.render=(w,h,pass=0,settled=false)=>atmosphere.draw(renderScene,w,h,pass,settled);
- world.init=(...args)=>{atmosphere.reset();reset(...args)};
+ world.init=(...args)=>{atmosphere.reset();kPilot.reset();reset(...args)};
 }
 let map=worlds.findIndex(w=>'#'+w.key===location.hash);
 if(map<0)map=worlds.findIndex(w=>w.key==='kleinian');
@@ -21,12 +22,12 @@ worlds[map].init();
 fov=1/Math.tan(70*Math.PI/360);
 const keys=new Set();
 let auto=false, speed=1, wheel=0, stick=[0,0], dragging=null, turning=null;
+let coast=null;
 let changed=true, sample=0, last=0, lastMotion=-Infinity, quality=0;
 const budgets=worlds.map(w=>w.motionBudget??825000);
 let budget=budgets[map], slow=0, fast=0, queued=false, stillTimer=0;
-const stillPixels=[2700000,1400000,4600000];
+const stillPixels=[2700000,1400000,4600000,960000];
 const zoomFormat=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
-let zoomText='';
 function wake(){
  if(queued||document.hidden)return;
  clearTimeout(stillTimer);
@@ -34,14 +35,14 @@ function wake(){
  requestAnimationFrame(frame);
 }
 function invalidate(){
- atmosphere.stop();
+ atmosphere.discard();atmosphere.stop();
  homePose=false;
  changed=true;
  wake();
 }
 function canFly(){
  return !isModal() && $('mapList').hidden &&
-  (auto || keys.size || wheel || turning || dragging?.forward || stick[0] || stick[1]);
+  (auto || keys.size || coast || wheel || turning || dragging?.forward || stick[0] || stick[1]);
 }
 let toastTimer;
 const isModal=()=>$('options').open||$('help').open;
@@ -49,31 +50,28 @@ function toast(msg){
  clearTimeout(toastTimer);$('toast').textContent=msg;$('toast').style.opacity=1;
  toastTimer=setTimeout(()=>$('toast').style.opacity=0,1900);
 }
-function hintOff(){$('hint').style.opacity=0}
 function setAuto(value){
  auto=value;
- if(auto){hintOff();wake()}
+ if(auto){wake()}
  $('play').setAttribute('aria-label',auto?'Uçuşu durdur':'Otomatik uçuşu başlat');
- $('playLabel').textContent=auto?'Uçuşu durdur':'Otomatik uçuş';
+ $('play').title=$('play').getAttribute('aria-label')+' (Boşluk)';
  $('play').querySelector('path').setAttribute('d',auto?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 4.9Q6 3 8 4L20 11Q21.5 12 20 13L8 20Q6 21 6 19Z');
 }
 function setSpeed(n){
  speed=clamp(n,.125,8);
- $('speed').textContent=String(speed).replace('.',',')+'×';
- for(const [id,limit] of [['slow',.125],['fast',8]]){
-  $(id).disabled=speed===limit;$(id).style.opacity=speed===limit?.35:1;
- }
+ $('speed').value=String(speed);
 }
 function release(){
- keys.clear();wheel=0;dragging=null;turning=null;resetPad();
+ keys.clear();coast=null;wheel=0;dragging=null;turning=null;resetPad();
 }
 function home(){
  toggleMaps(false);
  release();setAuto(false);setSpeed(1);worlds[map].init();invalidate();homePose=true;
- document.body.classList.remove('clean');$('hint').style.opacity=1;
+ document.body.classList.remove('clean');
 }
 function rotate(yaw,pitch,roll=0){
- worlds[map].steer?.(yaw,pitch,roll);
+ flightAudio.motion(Math.hypot(yaw,pitch,roll)*11,yaw*6);
+ kPilot.steer(yaw,pitch,roll);
  const rot=(a,b,t)=>add(mul(a,Math.cos(t)),b,Math.sin(t));
  front=unit(rot(front,right,yaw));right=unit(cross(front,up));
  front=unit(rot(front,up,pitch));up=unit(cross(right,front));
@@ -107,15 +105,29 @@ function advance(dt){
  const ahead=axis('KeyW','KeyS')+(dragging?.forward?1:0)-stick[1];
  const strafe=axis('KeyD','KeyA')+stick[0],vertical=axis('KeyE','KeyQ');
  const rel=[strafe,vertical,ahead+(auto?1:0)];
- const factor=dt*1.68*speed*((k('ShiftLeft')||k('ShiftRight'))?3.2:1)/Math.max(1,len(rel));
+ const factor=1.68*speed*((k('ShiftLeft')||k('ShiftRight'))?3.2:1)/Math.max(1,len(rel));
  const delta=wheel*(1-Math.exp(-dt*15));wheel-=delta;
  if(Math.abs(wheel)<.0005)wheel=0;
- const move=add(add(mul(front,rel[2]*factor+delta),right,rel[0]*factor),up,rel[1]*factor);
+ // Integrate a quadratic slowdown over each frame. Wheel input already has its own decay.
+ let move=mul(front,delta);
+ if(rel.some(Boolean)){
+  const velocity=add(add(mul(front,rel[2]*factor),right,rel[0]*factor),up,rel[1]*factor);
+  move=add(move,velocity,dt);
+  const duration=.38/Math.sqrt(Math.max(1,len(velocity)/1.68));
+  coast={velocity,duration,left:1};
+ }else if(coast){
+  const {velocity,duration,left}=coast;
+  const next=Math.max(0,left-dt/duration);
+  move=add(move,velocity,duration*(left**3-next**3)/3);
+  if(next>0)coast.left=next;
+  else coast=null;
+ }
  const dist=len(move);
  if(dist>1e-8){
   const dir=mul(move,1/dist);
   worlds[map].travel(dir,dist);
   atmosphere.travel(move);
+  flightAudio.motion(dist/dt, dot(dir,right));
   invalidate();
   return move;
  }
@@ -142,36 +154,52 @@ function adapt(elapsed){
  }
  budgets[map]=budget;
 }
-// Keep just one resolved home view on the GPU, bounded by the still budget.
-// Any untracked camera change (including developer tools) calls invalidate().
-let homePose=false, homeCache=null;
+// LRU for exact, finished views. Budget includes cached depth in alpha.
+let homePose=false,homeCache=null;
+const homeViews=new Map();
+const homeBytes=(navigator.deviceMemory<=4?8:16)*1024*1024;
+function releaseView(view){
+ const {fb,tex}=view.still||view;
+ gl.deleteFramebuffer(fb);gl.deleteTexture(tex);
+}
 function homeKey(){
  return [map,innerWidth,innerHeight,devicePixelRatio,fov,palette,quality,kPower,R,T,atmosphere.key(),atmosphere.animated()].join('/');
 }
 function rememberHome(){
- if(atmosphere.idle){
-  if(!homeCache)homeCache={};
-  homeCache.still=atmosphere.idle;homeCache.key=homeKey();return;
+ const key=homeKey(),bytes=canvas.width*canvas.height*4;
+ const still=atmosphere.takeHome();
+ const view={key,bytes,still};
+ if(!still){
+  const tex=view.tex=gl.createTexture(),fb=view.fb=gl.createFramebuffer();
+  if(!tex || !fb){releaseView(view);return}
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB8,0,0,canvas.width,canvas.height,0);
+  gl.bindTexture(gl.TEXTURE_2D,null);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);
+  gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  const valid=gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+  if(!valid){releaseView(view);return}
  }
- if(homeCache)homeCache.still=null;
- if(!homeCache?.tex){
-  const tex=gl.createTexture(),fb=gl.createFramebuffer();
-  if(!tex || !fb)return;
-  homeCache={tex,fb};
+ if(homeViews.has(key)){
+  releaseView(homeViews.get(key));homeViews.delete(key);
  }
- const {tex,fb}=homeCache;
- gl.bindTexture(gl.TEXTURE_2D,tex);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
- gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
- gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB8,0,0,canvas.width,canvas.height,0);
- gl.bindTexture(gl.TEXTURE_2D,null);
- gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);
- gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
- homeCache.key=gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE?homeKey():null;
- gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+ let total=bytes;
+ for(const item of homeViews.values())total+=item.bytes;
+ // Preserve at least the current view on a large or high-DPI display.
+ for(const [id,item] of homeViews){
+  if(total<=homeBytes && homeViews.size<4)break;
+  total-=item.bytes;homeViews.delete(id);releaseView(item);
+ }
+ homeCache=view;homeViews.set(key,view);
 }
 function restoreHome(){
- if(!homeCache || homeCache.key!==homeKey())return false;
+ const key=homeKey();
+ homeCache=homeViews.get(key);
+ if(!homeCache)return false;
+ homeViews.delete(key);homeViews.set(key,homeCache);
  const pixels=stillPixels[quality],w=drawWidth(pixels),h=drawHeight(pixels);
  if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
  gl.viewport(0,0,w,h);
@@ -184,32 +212,30 @@ function restoreHome(){
 }
 function frame(now){
  if(document.hidden){queued=false;last=0;return}
+ const consecutive=last && last===lastMotion;
  const elapsed=last?now-last:16.67;
  last=now;
  // Keep queued true during advance so rotate/invalidate coalesce into this frame.
  const dt=clamp(elapsed*.001,.001,.075);
  const motion=canFly()?advance(dt):null;
- const settling=worlds[map].pose?.(dt,motion);
- const passes=map===1?1:quality===1?5:9;
+ const settling=kPilot.update(dt,motion);
+ const passes=map===1?1:quality===3?3:quality===1?5:9;
  if(changed){
-  if(quality===0 && (canFly() || dragging) && now-lastMotion<120)adapt(now-lastMotion);
+  if(quality===0 && (canFly() || dragging) && consecutive && elapsed<1000)adapt(elapsed);
   lastMotion=now;sample=0;
-  const text=magnification();
-  if(text!==zoomText){$('zoom').innerHTML=text;zoomText=text}
   const flying=!!canFly() || !!dragging;
   document.body.classList.toggle('flying',flying && $('reticle').checked);
-  if(flying)hintOff();
-  if(homePose && restoreHome())sample=passes;
-  else draw(quality===0?budget:quality===1?350000:1750000,0);
+  if(atmosphere.recompose() || (homePose && restoreHome()))sample=passes;
+  else draw(quality===0?budget:quality===1?350000:quality===3?120000:1750000,0);
   changed=false;
- }else if(now-lastMotion>=175 && sample<passes){
+ }else if((homePose || now-lastMotion>=175) && sample<passes){
   document.body.classList.remove('flying');
   const pixels=stillPixels[quality];
   if(map===1)draw(pixels,++sample);
   else{
    // Only Koch and Carambollage use a cheaper motion shader or LOD.
    // Reuse the centre sample when the exact same pixels are already present.
-   if(!sample && worlds[map].key!=='carambollage' && canvas.width===drawWidth(pixels) && canvas.height===drawHeight(pixels))sample=1;
+   if(!sample && quality!==3 && worlds[map].key!=='carambollage' && canvas.width===drawWidth(pixels) && canvas.height===drawHeight(pixels))sample=1;
    draw(pixels,sample++);
   }
   if(homePose && sample===passes)rememberHome();
@@ -219,7 +245,7 @@ function frame(now){
  else{
   last=0;
   if(sample<passes){
-   const delay=175-(now-lastMotion);
+   const delay=homePose?0:175-(now-lastMotion);
    if(delay>0)stillTimer=setTimeout(wake,delay);
    else wake();
   }
@@ -231,7 +257,7 @@ function drawRatio(pixels){
 function drawWidth(pixels){return Math.max(1,Math.round(innerWidth*drawRatio(pixels)))}
 function drawHeight(pixels){return Math.max(1,Math.round(innerHeight*drawRatio(pixels)))}
 function draw(pixels,pass){
- const settled=map===1?pass===1:pass===8;
+ const settled=map===1?pass===1:pass===(quality===3?2:quality===1?4:8);
  worlds[map].render(drawWidth(pixels),drawHeight(pixels),pass,settled);
 }
 function shot(){
@@ -269,7 +295,31 @@ function openPanel(id){
  toggleMaps(false);
  release();$(id).showModal();
 }
-$('controls').onclick=()=>openPanel('help');$('settings').onclick=()=>openPanel('options');
+const settingsTabs=Array.from($('options').querySelectorAll('[role=tab]'));
+function showSettingsTab(selected){
+ for(const tab of settingsTabs){
+  const active=tab===selected;
+  tab.setAttribute('aria-selected',String(active));
+  tab.tabIndex=active?0:-1;
+  $(tab.getAttribute('aria-controls')).hidden=!active;
+ }
+ selected.focus();
+}
+settingsTabs.forEach((tab,i)=>{
+ tab.onclick=()=>showSettingsTab(tab);
+ tab.onkeydown=e=>{
+  const count=settingsTabs.length;
+  const next={ArrowLeft:(i+count-1)%count,ArrowRight:(i+1)%count,Home:0,End:count-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();
+  showSettingsTab(settingsTabs[next]);
+ };
+});
+$('settings').onclick=()=>{
+ syncSliders();
+ openPanel('options');
+ settingsTabs.find(tab=>tab.tabIndex===0).focus();
+};
 document.querySelectorAll('dialog').forEach(d=>{
  d.addEventListener('close',wake);
  d.querySelector('.close').onclick=()=>d.close();
@@ -284,38 +334,54 @@ $('order').onchange=e=>{
  kleinOrder(Number(e.target.value));
  if(worlds[map].key==='kleinian'){release();setAuto(false);worlds[map].init();invalidate();}
 };
-const paletteButtons=colorRamps.map(({name,stops},i)=>{
- const index=rampStart+i;
- $('palette').add(new Option(name,name));
- const button=document.createElement('button');
- button.type='button';
- button.textContent=name;
- button.style.setProperty('--ramp','linear-gradient(100deg,'+stops.join(',')+')');
- button.onclick=()=>setPalette(index);
- $('paletteGrid').append(button);
- return button;
-});
+const sharedCount=colorRamps.length;
+const mapRamps=worlds.map(w=>makeRamp(w.color,mapColors[w.key]));
+const effects=['#281439,#b43850,#ff873a,#ffe299','#100e2a,#5b34a3,#cb83ef,#fff','#151a22,#666f7d,#caced6,#fff'];
+const paletteButtons=[];
+function populatePalettes(){
+ const grid=$('paletteGrid');
+ colorRamps.length=sharedCount;
+ colorRamps.push(...mapRamps.filter((_,i)=>i!==map));
+ const names=[worlds[map].color,'Gün batımı','Ametist','Gümüş',...colorRamps.map(r=>r.name)];
+ paletteButtons.length=0;
+ grid.replaceChildren();
+ const gradients=[mapRamps[map].stops.join(','),...effects,...colorRamps.map(r=>r.stops.join(','))];
+ gradients.forEach((stops,index)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=names[index];
+  button.style.setProperty('--ramp','linear-gradient(90deg,'+stops+')');
+  button.onclick=()=>setPalette(index);
+  grid.append(button);
+  paletteButtons.push(button);
+ });
+}
 function setPalette(index){
  palette=index;
- $('palette').selectedIndex=index;
- paletteButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i+rampStart===index)));
+ paletteButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
  invalidate();
 }
-$('palette').oninput=e=>setPalette(e.target.selectedIndex);
+function syncSliders(){
+ for(const slider of document.querySelectorAll('#options input[type=range]')){
+  const ratio=(Number(slider.value)-Number(slider.min))/(Number(slider.max||100)-Number(slider.min));
+  slider.style.setProperty('--fill',100*ratio+'%');
+  if(['soundLevel','sens'].includes(slider.id))slider.previousElementSibling.value='%'+slider.value;
+ }
+}
+$('options').addEventListener('input',syncSliders);
 let customAngle=false;
 $('angle').oninput=e=>{customAngle=true;fov=1/Math.tan(+e.target.value*Math.PI/360);$('angleValue').value=e.target.value+'°';invalidate()};
 $('quality').onchange=e=>{quality=e.target.selectedIndex;invalidate()};
-$('reticle').onchange=()=>invalidate();
-$('play').onclick=$('playLabel').onclick=()=>setAuto(!auto);
-$('slow').onclick=()=>setSpeed(speed/2);
-$('fast').onclick=()=>setSpeed(speed*2);
+$('reticle').onchange=()=>document.body.classList.toggle('flying',!!(canFly()||dragging) && $('reticle').checked);
+$('speed').onchange=e=>{setSpeed(+e.target.value);e.target.blur()};
+$('play').onclick=()=>setAuto(!auto);
 $('home').onclick=home;$('shot').onclick=shot;$('full').onclick=fullscreen;
 document.addEventListener('fullscreenchange',()=>{
  $('full').querySelector('path').setAttribute('d',document.fullscreenElement?'M9 4v5H4m11-5v5h5m0 6h-5v5M4 15h5v5':'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
 });
 const actions={KeyM:()=>toggleMaps(),Digit1:()=>selectMap(0),Digit2:()=>selectMap(1),Digit3:()=>selectMap(2),Digit4:()=>selectMap(3),Digit5:()=>selectMap(4),Digit6:()=>selectMap(5),Digit7:()=>selectMap(6),Space:()=>setAuto(!auto),KeyR:home,KeyP:shot,KeyF:fullscreen,KeyH:hide,Equal:() =>setSpeed(speed*2),Minus:()=>setSpeed(speed/2),Slash:()=>openPanel('help'),Escape:()=>{setAuto(false);release();document.body.classList.remove('clean')}};
 addEventListener('keydown',e=>{
- if(isModal()||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.target===$('speed')||isModal()||e.ctrlKey||e.altKey||e.metaKey)return;
  if(e.code==='KeyV'){
   e.preventDefault();
   if(!e.repeat)atmosphere.toggle();
@@ -402,8 +468,8 @@ function selectMap(index,initial=false){
   if(i===index)$('mapButton').querySelector('span').textContent=b.querySelector('span').textContent;
  });
  $('mapButton').querySelector('use').setAttribute('href',worlds[index].symbol);
- kPilot.pilot.hidden=$('kleinOptions').hidden=worlds[map].key!=='kleinian';
- $('palette').options[0].textContent=worlds[map].color;
+ $('kleinOptions').hidden=worlds[map].key!=='kleinian';
+ populatePalettes();
  worlds.forEach((w,i)=>{$(w.info).hidden=i!==index;$(w.info).open=false;});
  setPalette(0);
  if(!initial){home();$('mapButton').blur()}

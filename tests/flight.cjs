@@ -20,6 +20,15 @@ const maps=await page.evaluate(()=>worlds.map(w=>w.key));
 assert.equal(maps.length,new Set(maps).size);
 assert.equal(await page.locator('#mapList button').count(),maps.length);
 await page.waitForFunction("sample===9");
+// A -> B -> A must recover the same raw frame, including animated depth.
+const savedHome=await page.evaluateHandle('atmosphere.idle');
+await press('5');
+await page.waitForFunction('map===4 && !changed && sample===9');
+await press('4');
+await page.waitForFunction('map===3 && !changed && sample===9');
+assert(await page.evaluate(target=>target===atmosphere.idle && homeViews.size<=4 &&
+ [...homeViews.values()].reduce((n,v)=>n+v.bytes,0)<=homeBytes,savedHome));
+await savedHome.dispose();
 // Only the light footprints should change while the flight renderer sleeps.
 assert(await page.evaluate(async()=>{
  const still=atmosphere.idle, before=canvas.toDataURL();
@@ -30,10 +39,39 @@ assert(await page.evaluate(async()=>{
 }));
 // Freeze the lights for the byte-for-byte screenshot and cache comparisons.
 await page.emulateMedia({reducedMotion:'reduce'});
-await page.waitForFunction('!atmosphere.animated() && !queued && !changed && sample===9');
+await page.waitForFunction('!atmosphere.idle && !atmosphere.animated() && !queued && !changed && sample===9');
 await page.screenshot({path:"Onizleme.png"});
 assert.equal(await page.locator('#mapButton span').innerText(),'Kleinian');
 assert(await page.locator('#pilot').isVisible());
+// Re-lighting a finished texture must never march any additional rays.
+// Compare with a full rebuild, including the bypass and the zero-light edge.
+assert(await page.evaluate(async()=>{
+ const slider=document.querySelector('#airOptions input[type=range]');
+ const render=worlds[map].render;
+ const settled=async()=>{
+  while(changed || queued || sample!==9)await new Promise(r=>requestAnimationFrame(r));
+  return canvas.toDataURL();
+ };
+ let draws=0;
+ worlds[map].render=(...args)=>{draws++;return render(...args)};
+ try{
+  for(const value of [0,66,slider.defaultValue]){
+   draws=0;
+   slider.value=value;slider.oninput();
+   const cached=await settled();
+   if(draws)throw Error('Unexpected redraw '+value+' '+draws);
+   invalidate();
+   if(cached!==await settled() || !draws)throw Error('Cache mismatch '+value);
+  }
+  draws=0;
+  atmosphere.toggle();const bypass=await settled();
+  if(draws)return false;
+  invalidate();
+  if(bypass!==await settled())return false;
+  atmosphere.toggle();await settled();
+  return gl.getError()===0;
+ }finally{worlds[map].render=render}
+}));
 // Each control must change the scene independently without affecting the pilot
 // or camera, and the bypass must survive a reset with a cached home image.
 assert(await page.evaluate(()=>{
@@ -78,7 +116,11 @@ await press('v');await press('r');
 await page.waitForFunction("atmosphere.key()!=='off' && !queued && sample===9");
 assert(airHome===await page.evaluate(()=>canvas.toDataURL()));
 const pilotMask=()=>page.evaluate(()=>{
- const data=kPilot.pilot.getContext('2d').getImageData(200,200,200,200).data;
+ const probe=document.createElement('canvas');
+ probe.width=probe.height=200;
+ const ctx=probe.getContext('2d');
+ ctx.drawImage(kPilot.pilot,-200,-200,600,600);
+ const data=ctx.getImageData(0,0,200,200).data;
  // Stable silhouette bounds, independent of the GPU's blur/PNG encoding.
  let left=200,top=200,right=0,bottom=0;
  for(let i=0;i<40000;i++)if(data[4*i+3]>248){
@@ -87,6 +129,7 @@ const pilotMask=()=>page.evaluate(()=>{
  }
  return [left,top,right,bottom];
 });
+assert.equal(await page.isChecked('#reticle'),false);
 const rest=await pilotMask();
 assert(await page.evaluate(()=>kPilot.pilot.getContext('2d').getImageData(300,300,1,1).data[3]>220));
 for(const [key,condition] of [['d','kPilot.lean>.1'],['a','kPilot.lean<-.1'],['ArrowRight','kPilot.lean>.035']]){
@@ -108,7 +151,7 @@ await page.keyboard.up('w');
 await press('r');
 await page.waitForFunction('sample===9 && !changed && !kPilot.motion && !kPilot.lean');
 await press('7');
-assert(await page.locator('#pilot').isHidden());
+assert(await page.locator('#pilot').isVisible());
 await page.waitForFunction("worlds[map].key==='carambollage' && !changed && sample===9");
 // Once settled the scheduler sleeps. Input must wake it, and a cached
 // reset must reproduce the fully accumulated frame byte for byte.
@@ -118,12 +161,15 @@ assert(await page.evaluate(async()=>{
  await next();await next();
  if(queued || !homeCache || homeCache.key!==homeKey() || view!==caOrbit(true))return false;
  setAuto(true);await next();setAuto(false);
+ const released=caOrbit(true);
+ await next();
+ if(!coast || caOrbit(true)===released)return false;
  if(sample!==0 || caOrbit(true)===view)return false;
  home();await next();
- return sample===9 && !queued && gl.getError()===0 && reference===canvas.toDataURL();
+ return !coast && sample===9 && !queued && gl.getError()===0 && reference===canvas.toDataURL();
 }));
 await page.click('#settings');
-for(const [index,count] of [[1,5],[2,9],[0,9]]){
+for(const [index,count] of [[1,5],[2,9],[3,3],[0,9]]){
  await page.selectOption('#quality',{index});
  await page.waitForFunction(n=>!changed && !queued && sample===n,count);
  assert(await page.evaluate(()=>gl.getError()===0));
@@ -133,17 +179,27 @@ for(let i=0;i<maps.length;i++){
  await press('m');
  await page.locator('#mapList button').nth(i).click();
  await page.waitForFunction(i=>map===i && !changed && sample>0,i);
+ assert(await page.locator('#pilot').isVisible());
  assert(await page.evaluate(()=>Number.isFinite(clearance) && clearance>0 && gl.getError()===0 && !!document.getElementById(worlds[map].info) && !!document.querySelector(worlds[map].symbol)));
 }
 console.log('Maps',maps);
 // Exercise the final colour pass of every renderer, including mesh post-processing.
 const rampNames=['Solstice','Eclipse','Iris','Lagoon','Ember','Glacier','Orchid','Classic'];
 await page.click('#settings');
-assert.deepEqual(await page.locator('#paletteGrid button').allTextContents(),rampNames);
-assert.equal(await page.locator('#palette option').count(),12);
+await page.click('#soundTab');
+await page.keyboard.press('Home');
+assert(await page.isVisible('#quality'));
+await page.keyboard.press('ArrowRight');
+assert(await page.isVisible('#colorOptions'));
+const strips=page.locator('#options #paletteGrid button');
+assert.equal(await strips.count(),18);
+assert.equal(await page.locator('#palette, #paletteGrid > :not(button)').count(),0);
+assert.equal(new Set(await strips.allTextContents()).size,18);
+assert.deepEqual((await strips.allTextContents()).slice(4,12),rampNames);
+assert(await strips.evaluateAll(bs=>bs.every(b=>getComputedStyle(b,'::before').backgroundImage.includes('linear-gradient'))));
 await page.getByRole('button',{name:'Iris',exact:true}).click();
 await page.waitForFunction("sample===9 && !changed && palette===6");
-assert.equal(await page.locator('#palette').inputValue(),'Iris');
+assert.equal(await page.locator('#paletteGrid [aria-pressed=true]').textContent(),'Iris');
 await page.screenshot({path:'palettes.png'});
 await press('Escape');
 const rampDownload=page.waitForEvent('download');
@@ -157,20 +213,20 @@ assert(await page.evaluate(async encoded=>{
  const ctx=copy.getContext('2d');
  ctx.drawImage(png,0,0);
  const before=ctx.getImageData(0,0,png.width,png.height).data;
- ctx.drawImage(canvas,0,0);
+ ctx.drawImage(kPilot.composite(canvas),0,0);
  const after=ctx.getImageData(0,0,png.width,png.height).data;
  return before.every((v,i)=>v===after[i]);
 },saved.toString('base64')));
 await page.click('#settings');
-await page.selectOption('#palette',{index:0});
-assert.equal(await page.locator('#paletteGrid [aria-pressed=true]').count(),0);
+await strips.nth(0).click();
+assert.equal(await page.locator('#paletteGrid [aria-pressed=true]').count(),1);
 await press('Escape');
 const rampResults=await page.evaluate(()=>{
  const results=[];
  for(let i=0;i<worlds.length;i++){
   selectMap(i);
   const sums=new Set();
-  for(const index of [0,4,5,6,7,8,9,10,11]){
+  for(let index=0;index<18;index++){
    setPalette(index);
    const w=192,h=108,rgba=new Uint8Array(w*h*4);
    worlds[i].render(w,h,0);
@@ -185,8 +241,8 @@ const rampResults=await page.evaluate(()=>{
  setPalette(0);
  return results;
 });
-console.log('Map colour counts (native + 8 ramps)',rampResults);
-assert(rampResults.every(n=>n===9));
+console.log('Map colour counts (all 18 palettes)',rampResults);
+assert(rampResults.every(n=>n===18));
 
 
 await press('6');await press('7');
@@ -194,13 +250,13 @@ const carReady=()=>page.waitForFunction("map===6 && sample===9 && !changed");
 await carReady();
 assert.equal(await page.locator('#mapButton span').innerText(),'Carambollage');
 assert.equal(await page.locator('#angle').inputValue(),'53');
-await page.click('#controls');await page.click('#caramInfo summary');
+await press('/');await page.click('#caramInfo summary');
 assert(await page.locator('#caramInfo p').first().isVisible());await press('Escape');
-await page.click('#settings');assert(!(await page.locator('#order').isVisible()));
-await page.selectOption('#palette',{index:2});await press('Escape');await carReady();
+await page.click('#settings');await page.click('#generalTab');assert(!(await page.locator('#order').isVisible()));await page.click('#colorTab');
+await strips.nth(2).click();await press('Escape');await carReady();
 assert.equal(await page.evaluate('palette'),2);
-await page.click('#settings');await page.selectOption('#palette',{index:0});await press('Escape');
-await page.click('#fast');await press('Space');
+await page.click('#settings');await strips.nth(0).click();await press('Escape');
+await press('=');await press('Space');
 await page.waitForFunction('caNumber(caCoord[1])<1.25');
 await press('Space');
 assert(await page.evaluate('speed===2 && !auto && clearance>0'));
@@ -229,6 +285,23 @@ const carDeep=await page.evaluate(()=>{
 console.log('Carambollage deep',carDeep);
 assert(carDeep.level>300 && carDeep.bits>carDeep.level+60 && carDeep.maxStep<.13 && carDeep.finite);
 await carReady();await page.screenshot({path:'caram-deep.png'});
+// Reused fixed-point prefixes must match a fresh trace, also after turns.
+assert(await page.evaluate(()=>{
+ for(const dir of [front,right,up,mul(front,-1)]){
+  for(let i=0;i<12;i++){
+   const before=clearance,depth=level,step=before*.015;
+   travelCarambollage(dir,.015);
+   const gap=Math.max(caTrace(false),...caClip());
+   const expected=Math.max(before-1.6*step,Math.min(before+1.6*step,gap*2**(depth-level)));
+   if(Math.abs(clearance*2**(depth-level)-expected)>1e-10 ||
+      !Object.entries(caTrace(true,false)).every(([key,value])=>{
+       const actual=[caOrbit(true)[key]].flat(2);
+       return [value].flat(2).every((n,j)=>Math.abs(n-actual[j])<1e-10);
+      }))return false;
+  }
+ }
+ return true;
+}));
 assert(await page.evaluate('gl.getError()===0 && clearance>0'));
 await page.evaluate(`for(let i=0;i<10000 && (level>0 || caNumber(caCoord[1])<caEye[1]);i++)travelCarambollage(mul(front,-1),.05);invalidate()`);
 await carReady();
@@ -242,13 +315,13 @@ await press('4');await press('6');
 const fiveReady=()=>page.waitForFunction("map===5 && sample===9 && !changed");
 await fiveReady();
 assert.equal(await page.locator('#mapButton span').innerText(),'Kleinian 5-Fold');
-await page.click('#controls');await page.click('#fiveInfo summary');
+await press('/');await page.click('#fiveInfo summary');
 assert(await page.locator('#fiveInfo p').first().isVisible());await press('Escape');
-await page.click('#settings');assert(!(await page.locator('#order').isVisible()));
-await page.selectOption('#palette',{index:3});await press('Escape');await fiveReady();
+await page.click('#settings');await page.click('#generalTab');assert(!(await page.locator('#order').isVisible()));await page.click('#colorTab');
+await strips.nth(3).click();await press('Escape');await fiveReady();
 assert.equal(await page.evaluate('palette'),3);
-await page.click('#settings');await page.selectOption('#palette',{index:0});await press('Escape');
-await page.click('#fast');await press('Space');await wait(420);await press('Space');
+await page.click('#settings');await strips.nth(0).click();await press('Escape');
+await press('=');await press('Space');await wait(420);await press('Space');
 assert(await page.evaluate("speed===2 && !auto && clearance<f5Start"));
 await press('r');
 assert(await page.evaluate(()=>{
@@ -296,7 +369,7 @@ await press('r');await fiveReady();
 await press("5");
 await page.waitForFunction("map===4 && sample===9 && !changed");
 
-await page.click('#controls');await page.click('#dodecInfo summary');await press('Escape');
+await press('/');await page.click('#dodecInfo summary');await press('Escape');
 await press('m');await page.screenshot({path:'test14.png'});await press('m');
 await page.evaluate("travelDodeca(front,3.2);invalidate()");await page.waitForFunction("sample===9 && !changed");
 await page.screenshot({path:'test15.png'});
@@ -313,7 +386,7 @@ console.log('Flight out',await page.evaluate('[level,clearance,gl.getError()]'))
 await press("4");await page.waitForFunction("map===3 && sample===9");
 await press("5");await page.waitForFunction("map===4 && sample===9");
 await press("4");await page.waitForFunction("map===3 && sample===9");
-await page.click("#settings");
+await page.click("#settings");await page.click("#generalTab");
 await page.screenshot({path:"test10.png"});
 for(const n of ['5','10','6']){
  await page.selectOption('#order',n);
@@ -339,7 +412,7 @@ await page.waitForFunction("map===3 && sample===9");
 await page.click("#mapButton");await page.screenshot({path:"test12.png"});await page.click("#mapList button:nth-of-type(3)");
 await page.waitForFunction("map===2 && sample===9");
 
-await page.click('#controls');await page.click('#pyramidInfo summary');await press('Escape');
+await press('/');await page.click('#pyramidInfo summary');await press('Escape');
 await page.click('#mapButton');await page.click('#mapList button:nth-of-type(2)');await page.waitForFunction("map===1 && sample===1");
 await press('3');await page.waitForFunction("map===2 && sample===9");
 await page.click('#play');await wait(680);await press('Space');
@@ -374,12 +447,12 @@ console.log('travel',await page.evaluate('[local,clearance,level,magnification()
 await page.mouse.move(570,350);await page.mouse.down();await page.mouse.move(380,390,{steps:5});await page.mouse.up();
 assert((await page.evaluate('front[0]'))<x);
 await page.mouse.wheel(0,-140);await wait(220);
-await page.click('#fast');await page.click('#play');
+await page.click('#play');await page.selectOption('#speed','2');
 await wait(920);assert(await page.evaluate('auto && speed===2'));
 await press('Space');assert(await page.evaluate('!auto'));
-await page.click('#settings');await page.selectOption('#palette',{index:2});await page.locator('#angle').press('ArrowRight');await press('Escape');
+await page.click('#settings');await page.click('#colorTab');await strips.nth(2).click();await page.click('#generalTab');await page.locator('#angle').press('ArrowRight');await press('Escape');
 assert(await page.evaluate('palette===2 && !isModal()'));
-await page.click('#controls');await page.click('summary:visible');await page.screenshot({path:'test4.png'});await press('Escape');
+await press('/');await page.click('summary:visible');await page.screenshot({path:'test4.png'});await press('Escape');
 await press('h');assert(await page.evaluate('document.body.classList.contains("clean")'));await press('h');
 const download=page.waitForEvent('download');await page.click('#shot');console.log((await download).suggestedFilename());
 await press('r');assert(await page.evaluate('clearance===startRadius && level===0 && speed===1 && !auto'));
@@ -395,11 +468,11 @@ assert(await mobile.locator('#pad').isVisible());await mobile.tap('#play');await
 await mobile.tap('#play');await mobile.tap('#home');await mobile.waitForTimeout(500);
 await mobile.waitForFunction("sample===9 && !changed");
 await mobile.screenshot({path:'test7.png'});
-await mobile.tap('#settings');await mobile.tap('#airOptions summary');
+await mobile.tap('#settings');await mobile.tap('#airTab');
 await mobile.tap('#airEnabled');
 await mobile.waitForFunction("atmosphere.key()==='off' && !changed");
-await mobile.tap('#airEnabled');await mobile.tap('#airOptions summary');
-await mobile.tap('#paletteGrid button:nth-child(4)');
+await mobile.tap('#airEnabled');await mobile.tap('#colorTab');
+await mobile.tap('#paletteGrid button:nth-child(8)');
 await mobile.waitForFunction("palette===7 && !changed && sample>0");
 assert.equal(await mobile.locator('#paletteGrid [aria-pressed=true]').textContent(),'Lagoon');
 await mobile.screenshot({path:'palettes-mobile.png'});

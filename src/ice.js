@@ -90,23 +90,32 @@ function travelIce(dir,delta){
   icePos=add(icePos,dir,clearance*delta/steps);locateIce();
  }
 }
-function iceProgram(v,f){
- const p=gl.createProgram();
+// Submit all related programs before synchronising with the driver.
+// Resolve each program once, at its first actual use.
+function iceProgram(v,f,extra=[]){
+ const program=gl.createProgram();
  for(const [type,text] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
   const sh=gl.createShader(type);
   gl.shaderSource(sh,text);gl.compileShader(sh);
-  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
-  gl.attachShader(p,sh);
+  gl.attachShader(program,sh);gl.deleteShader(sh);
  }
- gl.linkProgram(p);
- if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
- const u={};
- for(const name of ['tintMap','depthMap','cam','res','fov','jitter','palette','colorRamp','frost','sight','airScale'])u[name]=gl.getUniformLocation(p,name);
- return {p,u};
+ gl.linkProgram(program);
+ const pass={p:program,get u(){
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)){
+   const logs=gl.getAttachedShaders(program).map(shader=>gl.getShaderInfoLog(shader));
+   throw Error([gl.getProgramInfoLog(program),...logs].join('\n'));
+  }
+  const uniforms={};
+  for(const name of ['tintMap','depthMap','cam','res','fov','jitter','palette','colorRamp','frost','sight','airScale',...extra])
+   uniforms[name]=gl.getUniformLocation(program,name);
+  Object.defineProperty(pass,'u',{value:uniforms});
+  return uniforms;
+ }};
+ return pass;
 }
 function makeIce(){
  const sky=iceProgram(`#version 300 es
- void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`,`/*sky*/`);
+ void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,1.,1.);}`,`/*sky*/`);
  const flakes=iceProgram(`/*iceVertex*/`,`/*iceFrag*/`);
  const vao=gl.createVertexArray(),buffer=gl.createBuffer();
  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
@@ -209,11 +218,13 @@ function renderIce(width,height,sample=0){
   gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
   gl.uniform2f(u.sight,iceScene.far,iceScene.factor);
  }
- gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
- use(sky);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.disable(gl.BLEND);
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
  gl.bindVertexArray(vao);use(flakes);gl.drawArraysInstanced(gl.POINTS,0,iceScene.batch,iceCount);
- gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
+ gl.bindVertexArray(null);
+ // Opaque geometry supplies the exact depth mask for the expensive sky.
+ gl.depthFunc(gl.EQUAL);use(sky);gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.depthFunc(gl.LESS);gl.disable(gl.DEPTH_TEST);
  gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
  use(post);
  gl.uniform1f(post.u.airScale,iceScene.airScale);

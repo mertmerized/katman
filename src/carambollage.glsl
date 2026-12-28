@@ -23,27 +23,28 @@ float caField(vec3 p,float eps){
  float clip=max(bounds.x+p.y,max(bounds.y+p.z,bounds.z-p.z));
 
  if(remain>0){
+  int turns=0;
   float scale=weight;
-  for(int i=0;i<22;i++){
-   if(i>=remain)break;
+  for(int i=0;i<remain;i++){
    z.xy=2.*clamp(z.xy,-.985,.985)-z.xy;
    float r=clamp(dot(z,z),1.e-20,1.);
    inv*=r;scale*=r;
    z/=r;z.xz=vec2(z.z,-z.x);
    // Inside the fold box and outside the unit ball only quarter turns remain.
-   if(dot(z,z)>1.00001 && all(lessThanEqual(abs(z),vec3(.985)))){
-    int turns=(remain-i-1)&3;
-    if((turns&2)!=0)z.xz=-z.xz;
-    if((turns&1)!=0)z.xz=vec2(z.z,-z.x);
+   if(dot(z,z)>1.00001 && max(abs(z.x),max(abs(z.y),abs(z.z)))<=.985){
+    turns=(remain-i-1)&3;
     break;
    }
   }
+  // Apply residual quarter turns once after the fold loop.
+  if((turns&2)!=0)z.xz=-z.xz;
+  if((turns&1)!=0)z.xz=vec2(z.z,-z.x);
   caLast=z;caWeight=scale;
  }
  // Once |z.z| exceeds 1, height relative to .01125 grows exactly
  // like the derivative. Otherwise stop when tail error is subpixel.
  for(int i=0;i<106;i++){
-  if(abs(z.z)>=1. || inv*.01125<eps*.12 || all(lessThanEqual(abs(abs(z.xy)-1.1),vec2(.21999))))break;
+  if(abs(z.z)>=1. || inv*.01125<eps*.12 || max(abs(abs(z.x)-1.1),abs(abs(z.y)-1.1))<=.21999)break;
   z.xy=2.*clamp(z.xy,-1.1,1.1)-z.xy;
   float r=clamp(dot(z,z),1.e-20,1.)/1.2;
   z/=r;inv*=r;z.z-=.00225;
@@ -71,7 +72,13 @@ void main(){
  bool hit=false;
  float footprint=(moving?1.18:.69)/(fov*res.y);
  float limit=exp2(clamp(depth+3.32,3.,10.));
- for(int i=0;i<240;i++){
+ // A hit requires all three clip distances to be below footprint*t.
+ // Each difference is linear along the ray. Reject only when one plane
+ // excludes the full interval, including a rounding guard at both ends.
+ vec3 slope=vec3(rd.y,rd.z,-rd.z)-footprint;
+ vec3 lower=bounds+min(slope*t,slope*limit);
+ bool excluded=any(greaterThan(lower,vec3(2.e-6*limit)));
+ if(!excluded)for(int i=0;i<240;i++){
   p=rd*t;h=footprint*t;
   float g=caField(p,h);
   if(g<h){hit=true;break;}

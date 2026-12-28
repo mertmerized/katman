@@ -3,10 +3,12 @@ precision highp float;
 uniform sampler2D tintMap,airMap;
 uniform vec2 res;
 uniform vec4 amount;
+uniform bool fastAir;
 out vec4 color;
 // Tent-filter several levels of the bright pass. The radii scale with the
 // viewport, including when adaptive rendering changes the pixel budget.
 vec3 spread(vec2 p,float lod){
+ if(fastAir)return textureLod(airMap,p,lod+.5).rgb;
  vec2 d=vec2(exp2(lod))/res;
  return .25*(textureLod(airMap,p+d,lod).rgb+textureLod(airMap,p-d,lod).rgb+
   textureLod(airMap,p+vec2(d.x,-d.y),lod).rgb+textureLod(airMap,p+vec2(-d.x,d.y),lod).rgb);

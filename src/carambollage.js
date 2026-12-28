@@ -25,7 +25,24 @@ function caClip(){
 function caFold(x,b){return x>b?2n*b-x:x< -b?-2n*b-x:x}
 // Each move and precision change replaces caCoord. Looking around, changing
 // colours and refining a still share the same costly fixed-point transform.
-let caView;
+let caView,caTail;
+// In the invariant box the Julia tail is affine until a fold changes.
+// Store a single reference path. Never chain approximations or use them
+// for clearance. A failed bound always falls back to the fixed-point orbit.
+function caReuseTail(i,x,y,z,log,logRadius,axes,bend,tone){
+ const t=caTail;
+ if(!t || t.bits!==caBits || i!==t.i || log!==t.log ||
+    logRadius+t.last>=-11 || logRadius+t.end< -11)return;
+ const scale=2**(t.steps*Math.log2(1.2)-level);
+ const dx=caNumber(x-t.x,level)*scale,dy=caNumber(y-t.y,level)*scale;
+ const dz=caNumber(z-t.z,level)*scale;
+ // Margin is measured at the output of the tail. Keep a guard for
+ // fixed-point division and conversion to double precision.
+ if(!(Math.max(Math.abs(dx),Math.abs(dy))+1e-9<t.margin && Math.abs(dz)<.25))return;
+ const origin=[t.origin[0]+t.sx*dx,t.origin[1]+t.sy*dy,t.origin[2]+dz];
+ for(const e of axes){e[0]*=t.sx;e[1]*=t.sy}
+ return {origin,radius:2**(logRadius+t.end),axes,bend:mul(bend,1.2**(-t.steps)),tone,remaining:0,inv:2**(-t.end)};
+}
 function caOrbit(forView=false){
  if(!forView)return caTrace(false);
  if(!caView || caView.coord!==caCoord || caView.level!==level || caView.gap!==clearance){
@@ -33,7 +50,8 @@ function caOrbit(forView=false){
  }
  return caView.transform;
 }
-function caTrace(forView){
+function caTrace(forView,reuse=true){
+ let tail;
  let [x,y,z]=caCoord,log=0,axes=forView?caBasis.map(e=>e.slice()):null,bend=[0,0,0],tone=0;
  const unit2=caOne*caOne;
  const lower=(22n*caOne+24n)/25n,upper=33n*caOne/25n;
@@ -44,7 +62,10 @@ function caTrace(forView){
  const logRadius=forView?Math.log2(clearance)-level:0;
  for(let i=0;i<stop;i++){
   if(forView && (logRadius+log>=-11 || (i>=22 && (z>=caOne||z<=-caOne)))){
-   return {origin:[caNumber(x),caNumber(y),caNumber(z)],radius:2**(logRadius+log),
+   const origin=[caNumber(x),caNumber(y),caNumber(z)];
+   if(tail && Math.abs(origin[2])<.5 && tail.margin>1e-9)
+    caTail={...tail,origin,steps:i-tail.i,end:log};
+   return {origin,radius:2**(logRadius+log),
      axes,bend,tone,remaining:Math.max(0,22-i),inv:2**(-log)};
   }
   if(i>=22 && (z>=caOne||z<=-caOne))break;
@@ -53,6 +74,11 @@ function caTrace(forView){
   if(i>=22 && !outside){
    const a=x<0n?-x:x,h=y<0n?-y:y;
    outside=a>=lower && a<=upper && h>=lower && h<=upper;
+   if(outside && forView && reuse && level>32 && caBits-level>=64){
+    const cached=caReuseTail(i,x,y,z,log,logRadius,axes,bend,tone);
+    if(cached)return cached;
+    tail={x,y,z,i,log,bits:caBits,sx:1,sy:1,margin:1};
+   }
    if(outside && !forView){
     const zoom=Math.floor(level-log);
     return Math.abs(caNumber(z-caCenter,zoom))*2**(level-log-zoom);
@@ -60,6 +86,14 @@ function caTrace(forView){
   }
   const first=i<22,b=first?caBox:caJulia;
   const xx=caFold(x,b),yy=caFold(y,b);
+  if(tail){
+   // Propagate the distance to every intervening reflection plane.
+   const dx=Math.abs(Math.abs(caNumber(x))-1.1),dy=Math.abs(Math.abs(caNumber(y))-1.1);
+   tail.margin=1.2*Math.min(tail.margin,dx-1e-14,dy-1e-14);
+   tail.last=log;
+   if(xx!==x)tail.sx*=-1;
+   if(yy!==y)tail.sy*=-1;
+  }
   if(forView && (xx!==x||yy!==y)){
    for(let j=0;j<3;j++){
     if(xx!==x)axes[j][0]=-axes[j][0];
@@ -137,7 +171,7 @@ function renderCarambollage(width,height,sample=0){
  gl.uniform1f(u.depth,level-Math.log2(clearance));gl.uniform1i(u.moving,+(sample===0&&changed));
  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
  gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
- const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]];
+ const jitter=sampleOffsets;
  gl.uniform2fv(u.jitter,jitter[sample]);gl.disable(gl.DEPTH_TEST);
  if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
  else gl.disable(gl.BLEND);

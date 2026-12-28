@@ -83,10 +83,11 @@ void main(){
  float farT=clamp(size*16.,16.,79.);
  float cone=1./(fov*clamp(res.y,500.,1040.));
  for(int i=0;i<95;i++){
+  if(t>farT)break;
   e=t*cone;
   lod=e*10.5;
   float d=world(rd*t,lod);
-  if(d<e||t>farT)break;
+  if(d<e)break;
   t+=d;steps++;
  }
  vec3 bg=sky(rd),c=bg;

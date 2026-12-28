@@ -36,18 +36,25 @@ float world(vec3 v,float px){
  vec2 u=dot(origin,origin)*w+2.*vec2(dot(origin,a),dot(origin,b))+l;
  vec3 y=origin*w.x+a,z=origin*w.y+b;
  if(flip){vec2 tmp=w;w=u;u=tmp;}
+ bool small=false;
  for(int i=0;i<56;i++){
   vec3 c=nearest(y);
   vec2 e=(u+K*w-2.*vec2(dot(c,y),dot(c,z)))/R2;
   if(e.x>=0. && u.x>=T2*w.x)break;
-  if(u.x<T2*(e.x+w.x)){
-   vec2 tmp=u;u=T2*w;w=tmp/T2;
-  }else{
-   y+=e.x*c;z+=e.y*c;u+=K*e;w+=e;
-  }
-  if(max(w.x,u.x)<px*radius*.6)return 0.;
-  if(w.x>u.x)u.x=dot(y,y)/w.x;else w.x=dot(y,y)/u.x;
+  // Keep both reflections on one path. The inner mirror leaves y and z fixed.
+  bool inner=u.x<T2*(e.x+w.x);
+  vec2 r=inner?vec2(0.):e;
+  y+=r.x*c;z+=r.y*c;
+  vec2 tmp=u;
+  u=inner?T2*w:u+K*e;w=inner?tmp/T2:w+e;
+  small=max(w.x,u.x)<px*radius*.6;
+  if(small)break;
+  // Choose the stable denominator before doing a single division.
+  float t=dot(y,y)/max(w.x,u.x);
+  bool swap=w.x>u.x;
+  u.x=swap?t:u.x;w.x=swap?w.x:t;
  }
+ if(small)return 0.;
  vec3 q=face(y);
  vec2 exterior=(u-K*w)/sqrt(K);
  vec2 opening=(2.*vec2(dot(q,y),dot(q,z))-u-T2*w)/geometry.w;

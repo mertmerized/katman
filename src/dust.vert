@@ -15,12 +15,14 @@ uint hash(uint n){
  return n^(n>>16);
 }
 void main(){
- uint id=uint(gl_VertexID)*4u;
+ // Idle draws address only the luminous subset, with identical seeds.
+ int vertex=mode>=2?5200+5*gl_VertexID:gl_VertexID;
+ uint id=uint(vertex)*4u;
  vec3 seed=vec3(hash(id),hash(id+1u),hash(id+2u))/4294967296.;
  float power=float(hash(id+3u))/4294967296.;
  // All cell widths divide the travel wrap distance. The nearest layer
  // fits in a narrow passage and fades out before wrapping at its boundary.
- bool closeGrain=gl_VertexID<1250;
+ bool closeGrain=vertex<1250;
  float cell=particles?2.5:(closeGrain?10./3.:10.);
  vec3 p=mod(cell*seed-offset,cell)-.5*cell;
  vec3 v=p*cam;
@@ -32,7 +34,7 @@ void main(){
  energy=fade*min(1.,size*size)*(.22+.78*power);
  glow=0.;
  if(particles){
-  bool luminous=gl_VertexID%5==0;
+  bool luminous=vertex%5==0;
   // The static cache includes ordinary grains. Idle passes only touch lights.
   if((mode==1 && luminous)||(mode>=2 && !luminous)){
    gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;

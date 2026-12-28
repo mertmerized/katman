@@ -8,11 +8,22 @@ const colorRamps=[
  ['Glacier', '#040917 #0d1d46 #2248af #4b98ff #85eafa #f6ffff'],
  ['Orchid', '#100819 #320f48 #79237e #df3584 #ff9a93 #fff0be'],
  ['Classic', '#030817 #10183b #274b96 #38bdce #ffdbab #ed715f']
-].map(([name,hex])=>{
+].map(([name,hex])=>makeRamp(name,hex));
+function makeRamp(name,hex){
  const stops=hex.split(' ');
  const rgb=new Float32Array(stops.flatMap(s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255)));
  return {name,stops,rgb};
-});
+}
+// Six-stop interpretations of the maps' lighting for use on other geometry.
+const mapColors={
+ bakir:'#090e14 #292329 #743c2c #c27c4c #92cde4 #fff1d9',
+ koch:'#030c1a #09294b #145ca2 #33a1e1 #a4efff #ffffff',
+ sierpinski:'#10091e #351536 #873847 #d77936 #ffd579 #fff5d4',
+ kleinian:'#031419 #073433 #126b55 #4bb799 #b6f4cd #ffe4a4',
+ dodecahedron:'#040822 #0a1958 #1646a5 #327fe3 #63d8ff #f4ffff',
+ kleinian5:'#190f21 #542339 #b94e50 #ed8771 #ffcdac #fff7dc',
+ carambollage:'#120e21 #452339 #286357 #62be97 #ff8568 #ffe5b8'
+};
 const rampStart=4; // The native map colour and the three original effects.
 function sendPalette(u){
  gl.uniform1i(u.palette,palette);

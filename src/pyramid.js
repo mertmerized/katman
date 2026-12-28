@@ -170,7 +170,7 @@ function renderTetra(width,height,sample=0){
   gatherTetra(width,height,goal);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,tetraBatch.subarray(0,tetraCount*8),gl.DYNAMIC_DRAW);
  }
- const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
+ const jitter=sampleOffsets[sample];
  function use({p,u}){
   gl.useProgram(p);gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);
   gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);sendPalette(u);

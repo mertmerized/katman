@@ -18,18 +18,18 @@ float world(vec3 v,float px){
  float d=u>1.e-14?max(1.e-14,dot(j,j)/u):1.;
  vec3 p=origin+axis*j/d;
  float s=d/radius;
+ // Shade the exit only once, outside the divergent inversion loop.
+ bool outer=false;
  for(int i=0;i<56;i++){
   p-=2.*floor(p*.5+.5);
   float a=dot(p,p)/K;
-  if(a>=1.){
-   vec3 q=1.-abs(p);
-   return (A-dot(q,q))*s*(.5/sqrt(A));
-  }
+  if(a>=1.){outer=true;break;}
   s*=a;
   if(s<px*.48)break;
   p/=a;
  }
- return .22*s;
+ vec3 q=1.-abs(p);
+ return outer?(A-dot(q,q))*s*(.5/sqrt(A)):.22*s;
 }
 vec3 normal(vec3 p,float h){
  vec2 d=vec2(h,0.);
@@ -45,8 +45,9 @@ void main(){
  float t=.985,eps=.001,steps=0.;
  for(int i=0;i<115;i++){
   eps=t*1.3/(fov*clamp(res.y,500.,1040.));
+  if(t>8192.)break;
   float d=world(rd*t,eps);
-  if(d<eps||t>8192.)break;
+  if(d<eps)break;
   t+=d*.99;steps++;
  }
  vec3 pos=t*rd;

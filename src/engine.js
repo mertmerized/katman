@@ -1,7 +1,11 @@
 const canvas=document.querySelector('canvas');
-const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:true});
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true});
 if(!gl){document.body.innerHTML='<p style="padding:3em">WebGL 2 kullanılamıyor. Tarayıcının grafik hızlandırmasını etkinleştirip sayfayı yeniden aç.</p>';throw Error("WebGL 2");}
-const program=gl.createProgram();
+const sampleOffsets=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]];
+let program=null;
+const U={};
+function initCaveProgram(){
+ program=gl.createProgram();
 function compile(type,src){
  const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
@@ -13,12 +17,16 @@ compile(gl.FRAGMENT_SHADER,`/*shader*/`);
 gl.linkProgram(program);
 if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
 gl.useProgram(program);
-const U={};
-for(let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++){
+const count=gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);
+for(let i=0;i<count;i++){
  const name=gl.getActiveUniform(program,i).name.replace('[0]','');
  U[name]=gl.getUniformLocation(program,name);
 }
-const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), add=(a,b,k=1)=>a.map((v,i)=>v+b[i]*k),mul=(a,s)=>a.map(x=>x*s);
+}
+// Keep the 2D stick and other variable-size inputs on the generic path.
+const dot=(a,b)=>a.length===3?a[0]*b[0]+a[1]*b[1]+a[2]*b[2]:a.reduce((s,v,i)=>s+v*b[i],0);
+const add=(a,b,k=1)=>a.length===3?[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k]:a.map((v,i)=>v+b[i]*k);
+const mul=(a,s)=>a.length===3?[a[0]*s,a[1]*s,a[2]*s]:a.map(x=>x*s);
 const len=a=>Math.hypot(...a),unit=a=>mul(a,1/len(a)),cross=([a,b,c],[x,y,z])=>[b*z-c*y,c*x-a*z,a*y-b*x];
 const wrap=x=>x-Math.floor(x+.5);
 const mod=(n,m)=>((n+m/2n)%m+m)%m-m/2n;
@@ -146,9 +154,11 @@ function sendView(prefix,pos,radius,width,root,shapes){
  if(data.length)gl.uniform4fv(U[prefix+"Planes"],data.slice(0,16).flat());
 }
 function render(width,height,sample=0){
+ if(!program)initCaveProgram();
+ else gl.useProgram(program);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
  gl.uniform2f(U.res,width,height);
- const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
+ const jitter=sampleOffsets[sample];
  gl.uniform2fv(U.jitter,jitter);
  gl.uniform1f(U.detail,Math.min(930,Math.max(height,570)));
  sendPalette(U);gl.uniform1f(U.fov,fov);

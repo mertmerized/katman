@@ -4,6 +4,7 @@ uniform sampler2D tintMap;
 uniform vec2 res,halfRes;
 uniform vec3 lightDir;
 uniform vec4 amount;
+uniform bool fastAir;
 uniform float fov;
 out vec4 color;
 vec3 bright(vec3 c){
@@ -14,7 +15,7 @@ vec3 bright(vec3 c){
 // sample toward the light against the closest visible surfaces.
 float visibility(vec3 p,vec2 projection,float stride){
  float transmittance=1.;
- for(int i=0;i<3;i++){
+ for(int i=0;i<(fastAir?2:3);i++){
   p+=lightDir*stride;
   vec2 uv=.5+projection*p.xy/p.z;
   vec4 hit=textureLod(tintMap,uv,0.);
@@ -38,11 +39,12 @@ void main(){
   vec3 ray=normalize(vec3((uv-.5)/projection,1.));
   float endZ=min(14.,exp2(2.*(a.a+b.a+c.a+e.a))-1.);
   // Integrate single scattering to the first surface with exponential extinction.
-  float stepZ=endZ/7.;
+  int samples=fastAir?3:7;
+  float stepZ=endZ/float(samples);
   float absorption=exp(-.135*stepZ),throughput=1.;
   // Stagger the integration points to soften discrete shadow boundaries.
   float phase=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
-  for(int i=0;i<7;i++){
+  for(int i=0;i<samples;i++){
    float z=(.12+.76*phase+float(i))*stepZ;
    scatter+=throughput*(1.-absorption)*visibility(ray*z,projection,.28+.29*z);
    throughput*=absorption;

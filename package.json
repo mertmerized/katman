@@ -3,9 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "build:web": "node build.cjs --web",
     "build": "node build.cjs",
     "check": "node build.cjs --check",
+    "fps": "node tests/fps.cjs",
+    "compare": "node tests/compare.cjs",
+    "bench": "node tests/render.cjs",
     "perf": "node tests/perf.cjs",
+    "test:web": "node build.cjs --web && node tests/web.cjs",
     "test": "node build.cjs --check && node tests/flight.cjs"
   },
   "devDependencies": {

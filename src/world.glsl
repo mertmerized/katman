@@ -52,8 +52,9 @@ void main(){
  float t=0.,eps=0.,stepCount=0.;
  for(int i=0;i<112;i++){
   eps=max(.0003,t*1.52/(fov*detail));
+  if(t>24000.)break;
   float d=scene(rd*t,eps*2.5);
-  if(d<eps || t>24000.)break;
+  if(d<eps)break;
   t+=d;
   stepCount++;
  }

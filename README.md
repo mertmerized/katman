@@ -24,11 +24,17 @@ Başka bilgisayarda kullanmak için kaynaklarla birlikte tüm proje klasörünü
 | 6 | Kleinian 5-Fold | [Aç](index.html#kleinian5) | Yirmiyüzlünün 12 köşesi ve merkezinde küre terslemeleri, beşli simetri | `five.js` ve `five.glsl` |
 | 7 | Carambollage | [Aç](index.html#carambollage) | Hybrid Pseudo Kleinian, iki aşamalı Amazing Surf | `carambollage.js` ve `carambollage.glsl` |
 
-Başlangıç haritası **Kleinian** (4). Katman’daki mavi beyaz gezgin ekran merkezinin biraz altında kalır. Hızlandıkça öne eğilir ve kollarını açar. Yön değiştirirken yana yatar. **P** ile kaydedilen görüntüye de dahil olur. Diğer haritalar kendi bağlantılarıyla açılabilir.
+Başlangıç haritası **Kleinian** (4). Tüm haritalarda mavi beyaz gezgin ekran merkezinin biraz altında kalır. Hızlandıkça öne eğilir ve kollarını açar. Yön değiştirirken yana yatar. **P** ile kaydedilen görüntüye de dahil olur. Diğer haritalar kendi bağlantılarıyla açılabilir.
 
 Carambollage için [Torsten Stier, taurus arts](https://www.imaginary.org/tr/node/2364) tarafından yayımlanan [Mandelbulber ayarları](https://www.imaginary.org/sites/default/files/carambolage.zip) ve bu haritanın uyarlaması [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) lisanslıdır. Uyarlama kamera hareketini, uzaklık tahminini, ayrıntı düzeyini, renkleri ve aydınlatmayı değiştirir.
 
 **M** haritaları açar. **WASD** ile uç, **Q/E** ile alçal veya yüksel, sürükleyerek bak. **Boşluk** otomatik uçuşu, **R** başlangıca dönüşü, **P** görüntü kaydını, **F** tam ekranı, **H** arayüzü kontrol eder. Matematik açıklamaları ve kaynak bağlantıları her haritanın Kontroller bölümündedir.
+
+Otomatik uçuş için kamera düğmesinin solundaki oynatma simgesini kullan. Yanındaki hız menüsünden 0,125× ile 8× arasında seçim yapabilirsin.
+
+## Ses
+
+İlk tıklama, dokunma veya tuşla Bulutsu başlar. Ayarlar → Ses → Ses atmosferi menüsünden Kristal ve Derinlik de denenebilir. Kapalı seçeneği ortam sesini kapatır. Hareket sesi bağımsızdır. Üst çubuktaki hoparlör düğmesi iki sesi birlikte kapatır. Tekrar tıkladığında önceki ses düzeyine dönersin. Ayarlar kapandığında veya başka sekmeye geçildiğinde ortam sesi çalmayı sürdürür. Sayfa yenilendiğinde varsayılanlar geri gelir.
 
 ## Atmosfer
 
@@ -46,16 +52,39 @@ Işıklı parçacıklar farklı ritimlerde yavaşça parıldar. Durduğunda frak
 
 ## Renk paletleri
 
-**Ayarlar → Renk paleti** bölümünde renk kartına tıklayarak Solstice, Eclipse, Iris, Lagoon, Ember, Glacier, Orchid veya Classic geçişini seç. Açılır listeden haritanın kendi renklerine, Gün batımı, Ametist veya Gümüş seçeneklerine dönebilirsin. Harita değiştiğinde yeni haritanın kendi renkleri açılır. **P** tuşuyla kaydettiğin PNG seçili renkleri kullanır.
+**Ayarlar → Renk** altında 18 renk şeridi var. İlk dört seçenek haritanın kendi renkleri, Gün batımı, Ametist ve Gümüş. Sekiz ortak paletin altında diğer altı haritanın renklerinden uyarlanan geçişler bulunur. Harita değiştiğinde özgün renkler seçilir.
+
+## Web sunucusunda yayınlama
+
+`npm.cmd run build:web` komutu `dist/` klasörünü üretir. Klasörün içeriğini aynı dizin yapısıyla statik bir sunucuya yükle. HTML için Brotli veya gzip sıkıştırmasını aç. Ses dosyalarının yolları göreli olduğu için oyun bir alt klasörde de çalışır. Sunucuda MP3 dosyalarının içerik türü `audio/mpeg` olmalı. Ses bağlantıları içerik sürümü taşır. CDN kullanıyorsan sorgu parametrelerini önbellek anahtarına dahil et. HTML için yeniden doğrulama kullan. Sunucun statik sıkıştırmayı destekliyorsa Accept-Encoding başlığına göre index.html.br veya index.html.gz seçebilir. Yanıtta Content-Type text/html, Content-Encoding br veya gzip ve Vary Accept-Encoding olmalı. Sıkıştırmayı sunucu kendisi yapıyorsa yalnızca index.html ve audio/ yeterli.
+
+Web sürümü ilk sesli etkileşimde yalnızca seçili MP3 dosyasını ister. Yeni bir parça seçildiğinde onu da indirir. İnternetsiz kullanımda kökteki `index.html` dosyasını aç. Bu dosyanın sesleri içine gömülüdür. `npm.cmd run test:web` komutu web paketini yeniden üretir ve Chrome'da yerel istek yönlendirmesiyle ses yüklemeyi ve yedi haritada Turbo modunu sınar.
 
 ## Performans
 
-**Uyarlanabilir** mod, hareket sırasında her haritanın çözünürlüğünü kare sürelerine göre ayrı ayrı ayarlar. Durduğunda görüntü yeniden yüksek çözünürlükte netleşir. Netleşme bittikten sonra bir sonraki harekete veya ayar değişikliğine kadar çizim döngüsü uyur. **R** ile dönüşü hızlandırmak için ekran kartında tamamlanmış bir başlangıç görüntüsü tutulur. Harita, ekran boyutu, görüş açısı, palet ve kalite ayarları eşleştiğinde bu görüntü kullanılabilir.
+**Ayarlar → Genel → Görüntü kalitesi** menüsünde **Turbo**, zayıf grafik donanımları için ek bir seçenektir. Hareket sırasında yaklaşık 120 bin piksel bütçesi kullanır ve atmosferi geçici olarak kapatır. Duruşta atmosfer geri gelir, en fazla 960 bin pikselde üç örnek alınır. Koch tek geçişlidir. Performans ve Turbo modlarında durağan ışıklar titreşmez. Daha yüksek görüntü kalitesi için Uyarlanabilir veya Yüksek seçilebilir.
+
+Uyarlanabilir ve Performans modlarında uçuş sırasında atmosfer daha az örnekle hesaplanır. Durunca sahne örnekleri birikmeye devam eder, atmosfer merkez örneğinden sonra her örnek çiftinin sonunda yenilenir. Carambollage derin uçuşta yalnızca dönüşümlerin aynı kaldığı aralıkta kamera hesabını yeniden kullanır. Güvenli mesafe her zaman sabit noktalı hesapla belirlenir.
+
+
+**Uyarlanabilir** mod, hareket sırasında her haritanın çözünürlüğünü kare sürelerine göre ayrı ayrı ayarlar. Durduğunda görüntü yeniden yüksek çözünürlükte netleşir. Netleşme bittikten sonra bir sonraki harekete veya ayar değişikliğine kadar çizim döngüsü uyur. **R** ile dönüşü hızlandırmak için ekran kartında en son kullanılan dört başlangıç görüntüsüne kadar saklanır. Bellek hedefi 16 MiB, en fazla 4 GB RAM bildiren cihazlarda 8 MiB. Tek bir büyük görüntü bu hedefi aşabilir. Harita, ekran boyutu, görüş açısı, palet ve kalite ayarları eşleştiğinde bu görüntü kullanılabilir.
 
 - `npm.cmd run perf` komutu Chrome’da yedi haritanın 640×360 hareketli ve 960×540 sabit kare sürelerini milisaniye olarak ölçer. GPU sonucunu okumak için geçen süre ölçüme dahildir. Sabit kare ölçümü tek bir örnektir.
 - Aynı komut Carambollage’da derin bir konumda 300 dönüşün ve 300 ilerleme adımının kamera hesaplarını ayrı ölçer. Bu bölüm çizim süresini içermez.
 - Son bölüm boşta geçen bir saniyedeki kare isteklerini, başlangıca dönüş sürelerini ve üç ağır haritanın otomatik uçuş hızını ölçer. FPS ile birlikte çizim genişliğini de karşılaştır. Görüntü kalitesi ve akıcılık donanıma göre değişebilir.
 - Eski sürümle karşılaştırmak için `npm.cmd run perf -- "C:\eski\index.html"` komutunu aynı bilgisayarda ayrı çalıştır. Testleri aynı anda çalıştırmak ekran kartındaki yükü artırır.
+
+- Otomatik uçuş ölçümünde `p95ms` kare aralıklarının yüzde 95'inin altında kaldığı süreyi gösterir. PowerShell'de `$env:PERF_QUALITY=3` ile Turbo'yu, `$env:PERF_QUALITY=0` ile Uyarlanabilir'i ölç. Bu seçim yalnızca son üç otomatik uçuşu etkiler. Sıfırlama karşılaştırmasında hareketli ışıklar sabitlenir.
+
+### Görüntü doğrulaması ve GPU ölçümü
+
+- `npm.cmd run fps -- "C:\eski\index.html"` önce verilen tek dosyalık sürümü, ardından proje sürümünü açar. Chrome 1280 × 720 pencerede Kleinian için 1120 × 630, Kleinian 5-Fold ve Carambollage için 800 × 450 çizim yapar. Karşılaştırma sırasında dinamik çözünürlük ve ışık titreşimi kapalıdır. Kameranın her adımı 1/60 saniyedir. İlk 30 kareden sonra 120 kare aralığı ölçülür. Tarayıcının animasyon çağrısı sıklığı fiziksel ekranın kare sayısından farklı olabilir. Son WebGL karesinin piksel özeti aynı rotada farklı görüntüleri fark etmek içindir.
+- Uçuş için üç fraktalın GLSL döngülerindeki koşullar sadeleştirildi. Kleinian çıkış uzaklığı döngüden sonra değerlendirilir. Kleinian 5-Fold iç ve dış yansımaları aynı hesap yolunda işler. Carambollage kalan çeyrek dönüşleri döngü sonunda uygular. Mevcut hassasiyet, hareket bütçeleri ve örnek sayıları korunur.
+
+- `npm.cmd run compare -- "C:\eski\Sonsuz.html" 960` sabit kamera rotalarında, ışık hareketi kapalıyken 36 WebGL görüntüsünün piksel verilerini karşılaştırır. İkinci sayı çizim genişliğidir.
+- `npm.cmd run bench -- "C:\eski\Sonsuz.html"` eşit çözünürlükte sekiz karelik grupları ölçer. Desteklenen cihazlarda GPU süresini EXT_disjoint_timer_query_webgl2 ile ayrıca raporlar. Donanım ve sürücüye bağlı değişkenlik için tekrarla.
+- Kamera sabitken atmosfer ayarları son renk ve derinlik dokusunu yeniden kullanır. Hareket, harita değişimi, palet, görüş açısı ve boyut değişiminde bu veri geçersiz olur. Koddan kamera değişince invalidate() çağırmaya devam et.
+- `node build.cjs --web --check` web HTML dosyasını, sıkıştırılmış iki kopyayı ve sesleri kaynaklarla karşılaştırır.
 
 ## Geliştirme
 

@@ -12,8 +12,11 @@ const kPilot=(()=>{
  let motion=0,lean=0,turn=0,time=0;
 // Project a small articulated luminous figure, with independent shoulders, hips and knees.
 function figure(t){
+ // The on-screen pilot is typically 150 CSS pixels. Keep full size for stills.
+ const size=time?Math.min(600,Math.max(240,Math.ceil(innerHeight*.21*devicePixelRatio/64)*64)):600;
+ if(pilot.width!==size)pilot.width=pilot.height=size;
  const c=ctx,walk=Math.sin(t*2.8),glide=motion;
- c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,600,600);c.translate(300,300+Math.sin(t*1.7)*4);c.rotate(lean);c.scale(1.06,1.06);
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,size,size);c.scale(size/600,size/600);c.translate(300,300+Math.sin(t*1.7)*4);c.rotate(lean);c.scale(1.06,1.06);
  const g=c.createRadialGradient(0,0,0,0,0,156);
  g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.23,'rgba(173,221,255,.29)');g.addColorStop(.58,'rgba(136,198,255,.07)');g.addColorStop(1,'rgba(108,173,255,0)');
  c.fillStyle=g;c.fillRect(-160,-160,320,320);
@@ -22,7 +25,7 @@ function figure(t){
   const k=670/(670-y*si-z*co);
   return [x*k,(y*co-z*si)*k];
  }
- c.lineCap='round';c.lineJoin='round';c.shadowColor='#a8e1ff';c.shadowBlur=13;
+ c.lineCap='round';c.lineJoin='round';c.shadowColor='#a8e1ff';c.shadowBlur=13*size/600;
  function bone(a,b,r,col){
   c.beginPath();c.moveTo(...project(a));c.lineTo(...project(b));c.strokeStyle=col;c.lineWidth=r;c.stroke();
  }
@@ -50,8 +53,9 @@ function figure(t){
   const rate=3.8*distance/(1.68*dt);
   const x=distance?dot(move,right)/distance:0;
   const ease=1-Math.exp(-dt*8);
-  motion+=((distance?Math.min(1,.35+rate*.14):0)-motion)*ease;
-  lean+=(x*.31+turn-lean)*ease;
+  const glide=Math.min(1,rate/3.8);
+  motion+=(Math.min(1,.35*glide+rate*.14)-motion)*ease;
+  lean+=(x*.31*glide+turn-lean)*ease;
   turn*=1-ease;
   if(!distance && Math.max(motion,Math.abs(lean),Math.abs(turn))<.004){
    reset();return false;
@@ -80,7 +84,7 @@ function initKlein(p=[.73,.78,.41],v=[.186,-.106,-1]){
  kPos=p.slice();kBend=[0,0,0];kAxes=[[1,0,0],[0,1,0],[0,0,1]];
  front=unit(v);right=unit(cross(front,Math.abs(front[1])>.999?[0,0,1]:[0,1,0]));up=cross(right,front);
  right=unit(add(right,up,-.43463));up=cross(right,front);
- level=0;kFolds=0;kPilot.reset();
+ level=0;kFolds=0;
  reduceKlein();kStart=clearance*2**(-level);
 }
 function reduceKlein(){
@@ -135,7 +139,7 @@ function renderKlein(width,height,sample=0){
  gl.uniform1f(u.K,kPower);gl.uniform3fv(u.bend,kBend);gl.uniform1f(u.radius,clearance);
  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
  gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
- const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
+ const jitter=sampleOffsets[sample];
  gl.uniform2fv(u.jitter,jitter);gl.disable(gl.DEPTH_TEST);
  if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
  else gl.disable(gl.BLEND);

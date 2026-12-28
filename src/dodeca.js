@@ -111,7 +111,7 @@ function renderDodeca(width,height,sample=0){
  gl.uniform1f(u.airScale,rad/(view*clearance));
  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
  gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
- const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
+ const jitter=sampleOffsets[sample];
  gl.uniform2fv(u.jitter,jitter);gl.disable(gl.DEPTH_TEST);
  if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
  else gl.disable(gl.BLEND);

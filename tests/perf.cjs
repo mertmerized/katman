@@ -25,6 +25,7 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'));
     const pixel=new Uint8Array(4);
     function run(motion){
      home();
+     setAuto(motion);
      const times=[];
      for(let j=0;j<15;j++){
       const start=performance.now();
@@ -54,7 +55,7 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'));
    return {look300ms:+look.toFixed(2),travel300ms:+(performance.now()-start-look).toFixed(2)};
   }));
   await page.close();
-  const live=await browser.newPage({viewport});
+  const live=await browser.newPage({viewport,reducedMotion:'reduce'});
   live.on('pageerror',console.error);
   await live.addInitScript(()=>{
    const request=window.requestAnimationFrame.bind(window);
@@ -68,6 +69,8 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'));
    await new Promise(r=>setTimeout(r,1000));
    return framesRequested-before;
   }));
+  // Animated specks change canvas pixels independently of the cached scene.
+  await live.waitForFunction('!atmosphere.animated() && !atmosphere.idle && sample===9 && !changed && homeCache?.key===homeKey()');
   console.log('Reset ms',await live.evaluate(async()=>{
    const next=()=>new Promise(resolve=>requestAnimationFrame(resolve)),times=[];
    const first=canvas.toDataURL();
@@ -82,9 +85,12 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'));
    }
    return times;
   }));
+  await live.emulateMedia({reducedMotion:'no-preference'});
+  const qualityIndex=Number(process.env.PERF_QUALITY||0);
+  console.log('Quality',qualityIndex);
   for(const i of [6,5,3]){
-   await live.evaluate(i=>{selectMap(i);home()},i);
-   await live.waitForFunction('sample===9 && !changed');
+   await live.evaluate(([i,q])=>{quality=q;selectMap(i);home()},[i,qualityIndex]);
+   await live.waitForFunction('sample===(quality===3?3:quality===1?5:9) && !changed');
    // Measure completed animation callbacks during auto flight after warmup.
    console.log(await live.evaluate(async()=>{
     const times=[],widths=[];
@@ -97,7 +103,7 @@ const file=path.resolve(process.argv[2]||path.join(__dirname,'../index.html'));
     setAuto(false);
     if(times.length<2 || gl.getError())throw Error('Flight failed');
     const fps=(times.length-1)*1000/(times.at(-1)-times[0]);
-    return {map:worlds[map].key,fps:+fps.toFixed(1),minWidth:Math.min(...widths),maxWidth:Math.max(...widths)};
+    return {map:worlds[map].key,fps:+fps.toFixed(1),p95ms:+times.slice(1).map((t,i)=>t-times[i]).sort((a,b)=>a-b)[Math.floor(.95*(times.length-1))].toFixed(1),minWidth:Math.min(...widths),maxWidth:Math.max(...widths)};
    }));
   }
  }finally{await browser.close()}
