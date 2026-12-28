@@ -184,7 +184,7 @@ for(let i=0;i<maps.length;i++){
 }
 console.log('Maps',maps);
 // Exercise the final colour pass of every renderer, including mesh post-processing.
-const rampNames=['Solstice','Eclipse','Iris','Lagoon','Ember','Glacier','Orchid','Classic'];
+const rampNames=['Solstice','Eclipse','Iris','Lagoon','Ember','Glacier','Orchid','Classic','Rose Mist','Electric Shore','Citrus Shine','Digital Sky','Neon Lagoon','Twilight Steel','Deep Mint','Midnight Calm'];
 await page.click('#settings');
 await page.click('#soundTab');
 await page.keyboard.press('Home');
@@ -192,10 +192,10 @@ assert(await page.isVisible('#quality'));
 await page.keyboard.press('ArrowRight');
 assert(await page.isVisible('#colorOptions'));
 const strips=page.locator('#options #paletteGrid button');
-assert.equal(await strips.count(),18);
+assert.equal(await strips.count(),26);
 assert.equal(await page.locator('#palette, #paletteGrid > :not(button)').count(),0);
-assert.equal(new Set(await strips.allTextContents()).size,18);
-assert.deepEqual((await strips.allTextContents()).slice(4,12),rampNames);
+assert.equal(new Set(await strips.allTextContents()).size,26);
+assert.deepEqual((await strips.allTextContents()).slice(4,4+rampNames.length),rampNames);
 assert(await strips.evaluateAll(bs=>bs.every(b=>getComputedStyle(b,'::before').backgroundImage.includes('linear-gradient'))));
 await page.getByRole('button',{name:'Iris',exact:true}).click();
 await page.waitForFunction("sample===9 && !changed && palette===6");
@@ -226,7 +226,7 @@ const rampResults=await page.evaluate(()=>{
  for(let i=0;i<worlds.length;i++){
   selectMap(i);
   const sums=new Set();
-  for(let index=0;index<18;index++){
+  for(let index=0;index<paletteButtons.length;index++){
    setPalette(index);
    const w=192,h=108,rgba=new Uint8Array(w*h*4);
    worlds[i].render(w,h,0);
@@ -241,8 +241,8 @@ const rampResults=await page.evaluate(()=>{
  setPalette(0);
  return results;
 });
-console.log('Map colour counts (all 18 palettes)',rampResults);
-assert(rampResults.every(n=>n===18));
+console.log('Map colour counts (all 26 palettes)',rampResults);
+assert(rampResults.every(n=>n===26));
 
 
 await press('6');await press('7');

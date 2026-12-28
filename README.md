@@ -52,7 +52,7 @@ Işıklı parçacıklar farklı ritimlerde yavaşça parıldar. Durduğunda frak
 
 ## Renk paletleri
 
-**Ayarlar → Renk** altında 18 renk şeridi var. İlk dört seçenek haritanın kendi renkleri, Gün batımı, Ametist ve Gümüş. Sekiz ortak paletin altında diğer altı haritanın renklerinden uyarlanan geçişler bulunur. Harita değiştiğinde özgün renkler seçilir.
+**Ayarlar → Renk** altında 26 renk şeridi var. İlk dört seçenek haritanın kendi renkleri, Gün batımı, Ametist ve Gümüş. 16 ortak paletin altında diğer altı haritanın renklerinden uyarlanan geçişler bulunur. Harita değiştiğinde özgün renkler seçilir.
 
 ## Web sunucusunda yayınlama
 

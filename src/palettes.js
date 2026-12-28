@@ -7,7 +7,16 @@ const colorRamps=[
  ['Ember', '#0f0610 #351127 #8e1a45 #f34e32 #ffae45 #fff0cb'],
  ['Glacier', '#040917 #0d1d46 #2248af #4b98ff #85eafa #f6ffff'],
  ['Orchid', '#100819 #320f48 #79237e #df3584 #ff9a93 #fff0be'],
- ['Classic', '#030817 #10183b #274b96 #38bdce #ffdbab #ed715f']
+ ['Classic', '#030817 #10183b #274b96 #38bdce #ffdbab #ed715f'],
+ // Preserve surface shading with tinted shadows and highlights, ordered by brightness.
+ ['Rose Mist', '#210915 #721e36 #ce374b #ff5858 #ff9999 #ffe1df'],
+ ['Electric Shore', '#0b0c31 #2d2a89 #595cff #739cff #99d7ff #dcfdff'],
+ ['Citrus Shine', '#291103 #853408 #dc6008 #ff930f #ffce31 #fffba0'],
+ ['Digital Sky', '#021334 #003884 #0061ff #169eff #60efff #d2fcff'],
+ ['Neon Lagoon', '#03251f #026045 #00ad67 #00ed83 #42f7d5 #bdffff'],
+ ['Twilight Steel', '#041022 #102e4e #2a536e #557c93 #8fb2c5 #dbeaf0'],
+ ['Deep Mint', '#061932 #0b3866 #196878 #3a9c91 #71d5ac #baffda'],
+ ['Midnight Calm', '#070e29 #103783 #305ca6 #6083c3 #9bafd9 #e1e9ff']
 ].map(([name,hex])=>makeRamp(name,hex));
 function makeRamp(name,hex){
  const stops=hex.split(' ');
