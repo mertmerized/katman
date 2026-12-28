@@ -75,5 +75,5 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.22,.84,.99);
  if(palette==2)c=vec3(.76*c.r+.47*c.b,.45*c.r+.39*c.g,.94*c.b+.25*c.r);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(gradePalette(c),1.);
+ color=vec4(gradePalette(c),airDepth(t));
 }

@@ -23,9 +23,21 @@ function caClip(){
  return [caCoord[1]-caBounds[0],caCoord[2]-caBounds[1],caBounds[2]-caCoord[2]].map(x=>caNumber(x,level));
 }
 function caFold(x,b){return x>b?2n*b-x:x< -b?-2n*b-x:x}
+// Each move and precision change replaces caCoord. Looking around, changing
+// colours and refining a still share the same costly fixed-point transform.
+let caView;
 function caOrbit(forView=false){
- let [x,y,z]=caCoord,log=0,axes=caBasis,bend=[0,0,0],tone=0;
+ if(!forView)return caTrace(false);
+ if(!caView || caView.coord!==caCoord || caView.level!==level || caView.gap!==clearance){
+  caView={coord:caCoord,level,gap:clearance,transform:caTrace(true)};
+ }
+ return caView.transform;
+}
+function caTrace(forView){
+ let [x,y,z]=caCoord,log=0,axes=forView?caBasis.map(e=>e.slice()):null,bend=[0,0,0],tone=0;
  const unit2=caOne*caOne;
+ const lower=(22n*caOne+24n)/25n,upper=33n*caOne/25n;
+ let outside=false;
  // Past the first 22 folds, even the slowest branch expands by 6/5.
  // Stop as soon as the tail can never invert again (|z| >= 1).
  const stop=22+Math.ceil((level+39)/Math.log2(1.2));
@@ -38,18 +50,24 @@ function caOrbit(forView=false){
   if(i>=22 && (z>=caOne||z<=-caOne))break;
   // With both folded coordinates in [0.88,1.32] in absolute value,
   // the whole future orbit stays outside the unit sphere.
-  if(i>=22 && !forView){
+  if(i>=22 && !outside){
    const a=x<0n?-x:x,h=y<0n?-y:y;
-   if(a*25n>=22n*caOne && a*25n<=33n*caOne && h*25n>=22n*caOne && h*25n<=33n*caOne){
+   outside=a>=lower && a<=upper && h>=lower && h<=upper;
+   if(outside && !forView){
     const zoom=Math.floor(level-log);
     return Math.abs(caNumber(z-caCenter,zoom))*2**(level-log-zoom);
    }
   }
   const first=i<22,b=first?caBox:caJulia;
   const xx=caFold(x,b),yy=caFold(y,b);
-  if(forView && (xx!==x||yy!==y))axes=axes.map(e=>[xx===x?e[0]:-e[0],yy===y?e[1]:-e[1],e[2]]);
+  if(forView && (xx!==x||yy!==y)){
+   for(let j=0;j<3;j++){
+    if(xx!==x)axes[j][0]=-axes[j][0];
+    if(yy!==y)axes[j][1]=-axes[j][1];
+   }
+  }
   x=xx;y=yy;
-  const r2=x*x+y*y+z*z;
+  const r2=outside?unit2:x*x+y*y+z*z;
   const num=first?1n:6n,den=first?1n:5n;
   if(r2<unit2 && r2>0n){
    const v=[caNumber(x),caNumber(y),caNumber(z)];
@@ -70,7 +88,7 @@ function caOrbit(forView=false){
    if(i===21 && forView)tone=.37*Math.log1p(10*2**-log)+.085*Math.sin(4*caNumber(x)+2*caNumber(y))+.06*Math.cos(6*caNumber(y))+.116;
   }else{
    z-=caShift;log+=Math.log2(1.2);
-   if(forView)bend=mul(bend,1/1.2);
+   if(forView)for(let j=0;j<3;j++)bend[j]*=1/1.2;
   }
  }
  // Beyond the inversion sphere, z -> 1.2 z - .00225 has fixed height .01125.
@@ -109,7 +127,7 @@ function renderCarambollage(width,height,sample=0){
    caGPU.u[name]=gl.getUniformLocation(caGPU.p,name);
  }
  const {u,p}=caGPU,v=caOrbit(true);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.useProgram(p);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);gl.bindVertexArray(null);gl.useProgram(p);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
  gl.viewport(0,0,width,height);
  gl.uniformMatrix3fv(u.axes,false,v.axes.flat());gl.uniform3fv(u.eye,v.origin);

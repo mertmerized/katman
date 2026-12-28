@@ -108,6 +108,7 @@ function renderDodeca(width,height,sample=0){
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
  gl.uniform3fv(u.centers,centers);gl.uniform1i(u.copies,centers.length/3);
  gl.uniform1f(u.size,view);gl.uniform1f(u.periodic,k?0:D_PERIOD);
+ gl.uniform1f(u.airScale,rad/(view*clearance));
  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
  gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
  const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];

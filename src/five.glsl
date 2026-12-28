@@ -101,5 +101,5 @@ void main(){
   if(palette==3)col=vec3(dot(col,vec3(.31,.55,.14)));
  }
  col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
- color=vec4(gradePalette(pow(col,vec3(.4545))),1.);
+ color=vec4(gradePalette(pow(col,vec3(.4545))),hit?airDepth(t):1.);
 }

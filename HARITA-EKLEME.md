@@ -18,6 +18,8 @@ Tüm JS dosyaları aynı kapsamda birleştirilir. Haritaya özgü değişken ve 
 - Gösterge `level × log10(base) + log10(initial()/clearance)` ile büyütmenin 10 tabanındaki logaritmasını hesaplar. `base` bir seviyedeki ölçek çarpanıdır. Fiziksel ölçü birimi değiştiğinde gösterge kesintisiz kalmalı.
 - `renderYeni(width, height, sample)` ekran boyutu, ortak kamera, `fov` ve `palette` değerlerini kullanır. İlk geçiş 0, hareketsizken sonraki örnekler 1–8 olabilir. Önceki haritanın WebGL durumuna güvenme. Çizim sonrası derinlik, karıştırma, framebuffer ve program durumlarını kontrol et. Koch'un tek geçişli özel durumunu koru.
 
+Kamera veya ayarları koddan değiştirdikten sonra `invalidate()` çağır. Bu çağrı bekleyen çizim döngüsünü uyandırır. Sadece `changed=true` atamak artık yeterli olmaz. Hareketli çizim ile durağan ilk örnek aynı çözünürlükte bile farklıysa `src/ui.js` içindeki ilk örneği yeniden kullanma koşulunu güncelle. Başlangıç karesini etkileyen yeni harita ayarlarını `homeKey()` içine ekle.
+
 ## 3. Uygulamaya bağla
 
 1. `src/yeni.js` ve gerekiyorsa `src/yeni.glsl` ekle. JS içinde GLSL kodunun geleceği şablon dizgesine `/*yeni*/` yer tutucusunu bir kez koy. `build.cjs` içindeki `modules` listesine `["yeni.js", {yeni: "yeni.glsl"}]` satırını `ui.js` öncesine ekle.

@@ -108,6 +108,7 @@ function gatherTetra(width,height,pixelGoal){
  tetraCount=offset/8;
  if(tetraCount>=tetraBatch.length/8)return gatherTetra(width,height,pixelGoal*1.36);
  tetraGPU.view=view;tetraGPU.far=far*view;tetraGPU.goal=pixelGoal;
+ tetraGPU.airScale=factor/(view*clearance);
 }
 function makeTetra(){
  const sky=iceProgram(`#version 300 es
@@ -179,9 +180,10 @@ function renderTetra(width,height,sample=0){
  gl.drawArrays(gl.TRIANGLES,0,3);
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  gl.bindVertexArray(vao);use(mesh);
+ gl.uniform1f(mesh.u.airScale,tetraGPU.airScale);
  gl.drawArraysInstanced(gl.TRIANGLES,0,tetraGPU.count,tetraCount);
  gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
  gl.bindTexture(gl.TEXTURE_2D,tex);gl.generateMipmap(gl.TEXTURE_2D);
  use(post);gl.uniform1i(post.u.tintMap,0);
  if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}

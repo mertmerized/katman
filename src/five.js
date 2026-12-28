@@ -115,7 +115,7 @@ function renderFive(width,height,sample=0){
    f5GPU.u[name]=gl.getUniformLocation(f5GPU.p,name);
  }
  const {u,p}=f5GPU;
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.useProgram(p);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);gl.bindVertexArray(null);gl.useProgram(p);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
  gl.viewport(0,0,width,height);
  gl.uniformMatrix3fv(u.axis,false,f5View.axes.flat());gl.uniform3fv(u.origin,f5View.p);

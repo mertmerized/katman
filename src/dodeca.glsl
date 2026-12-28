@@ -2,7 +2,7 @@
 precision highp float;
 precision highp int;
 uniform vec2 res,jitter;
-uniform float fov,size,periodic;
+uniform float fov,size,periodic,airScale;
 uniform int palette,copies;
 uniform mat3 cam;
 uniform vec3 centers[24];
@@ -114,5 +114,5 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.2,.86,.95);
  if(palette==2)c=vec3(.82*c.b,.44*c.g,.93*c.b+.1*c.r);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(gradePalette(c),1.);
+ color=vec4(gradePalette(c),t<farT && steps<95.?airDepth(t*airScale):1.);
 }

@@ -101,7 +101,7 @@ function iceProgram(v,f){
  gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
  const u={};
- for(const name of ['tintMap','depthMap','cam','res','fov','jitter','palette','colorRamp','frost','sight'])u[name]=gl.getUniformLocation(p,name);
+ for(const name of ['tintMap','depthMap','cam','res','fov','jitter','palette','colorRamp','frost','sight','airScale'])u[name]=gl.getUniformLocation(p,name);
  return {p,u};
 }
 function makeIce(){
@@ -154,13 +154,13 @@ function iceCloud(width,height,target){
  const viewScale=factor*Math.max(.23/clearance,3**(-level));
  const far=Math.min(8.8,67/viewScale);
  function visit(x,y,z,r,o,sign,nx,ny,h){
+  if(count>=iceData.length)return;
   const t=x*fx+y*fy+z*fz;
   if(t<=-r||t>far+r)return;
   const u=x*rx+y*ry+z*rz,v=x*ux+y*uy+z*uz;
   if(Math.abs(u)>t*tx+mx*r || Math.abs(v)>t*ty+my*r)return;
   const sizeGoal=target*(1+Math.min(3.5,Math.max(0,t*viewScale-2)*.32));
   if(r*size<t*sizeGoal){
-   if(count+8>iceData.length)return;
    iceData[count++]=u;iceData[count++]=v;iceData[count++]=t;iceData[count++]=o?-r:r;
    iceData[count++]=nx;iceData[count++]=ny;iceData[count++]=sign;iceData[count++]=h;
    return;
@@ -176,7 +176,7 @@ function iceCloud(width,height,target){
  }
  iceCount=count/8;
  if(iceCount===iceData.length/8)return iceCloud(width,height,target*1.42);
- iceScene.far=far;iceScene.factor=viewScale;
+ iceScene.far=far;iceScene.factor=viewScale;iceScene.airScale=factor/clearance;
 }
 function renderIce(width,height,sample=0){
  if(!iceScene)iceScene=makeIce();
@@ -214,8 +214,9 @@ function renderIce(width,height,sample=0){
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
  gl.bindVertexArray(vao);use(flakes);gl.drawArraysInstanced(gl.POINTS,0,iceScene.batch,iceCount);
  gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
  use(post);
+ gl.uniform1f(post.u.airScale,iceScene.airScale);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(post.u.tintMap,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dep);gl.uniform1i(post.u.depthMap,1);
  gl.drawArrays(gl.TRIANGLES,0,3);

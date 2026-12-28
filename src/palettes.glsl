@@ -1,3 +1,8 @@
+// Store distance in local clearance units alongside the display colour.
+// The atmosphere pass reads this channel. The opaque screen ignores it.
+float airDepth(float distanceToEye){
+ return min(1.,log2(1.+max(distanceToEye,0.))*.125);
+}
 // Apply only to the final display colour, after lighting and tone mapping.
 uniform vec3 colorRamp[6];
 vec3 gradePalette(vec3 rgb){

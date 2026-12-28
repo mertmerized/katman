@@ -5,13 +5,82 @@ function kleinOrder(n){
  kRadius=Math.sqrt(3-kPower);
 }
 let kPower=4/3, kRadius=Math.sqrt(3-kPower);
+// Katman pilot. Keep the original 600 px drawing independent of WebGL
+// resolution and progressive sampling. Only the active map shows it.
+const kPilot=(()=>{
+ const pilot=document.getElementById('pilot'),ctx=pilot.getContext('2d');
+ let motion=0,lean=0,turn=0,time=0;
+// Project a small articulated luminous figure, with independent shoulders, hips and knees.
+function figure(t){
+ const c=ctx,walk=Math.sin(t*2.8),glide=motion;
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,600,600);c.translate(300,300+Math.sin(t*1.7)*4);c.rotate(lean);c.scale(1.06,1.06);
+ const g=c.createRadialGradient(0,0,0,0,0,156);
+ g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.23,'rgba(173,221,255,.29)');g.addColorStop(.58,'rgba(136,198,255,.07)');g.addColorStop(1,'rgba(108,173,255,0)');
+ c.fillStyle=g;c.fillRect(-160,-160,320,320);
+ let ang=glide*.84,co=Math.cos(ang),si=Math.sin(ang);
+ function project([x,y,z]){
+  const k=670/(670-y*si-z*co);
+  return [x*k,(y*co-z*si)*k];
+ }
+ c.lineCap='round';c.lineJoin='round';c.shadowColor='#a8e1ff';c.shadowBlur=13;
+ function bone(a,b,r,col){
+  c.beginPath();c.moveTo(...project(a));c.lineTo(...project(b));c.strokeStyle=col;c.lineWidth=r;c.stroke();
+ }
+ const white='#fffefa',blue='#d0ecff';
+ for(let side of [-1,1]){
+  const sw=side*walk,hip=[side*7,2,0],knee=[side*9,29,4+sw*4+glide*5],ankle=[side*(11+glide*4),54,12+sw*6+glide*8];
+  const shoulder=[side*13,-34,0],elbow=[side*(20+glide*9),-15,4+sw*3],hand=[side*(24+glide*17+sw*2),4,6+glide*9];
+  bone(hip,knee,11,blue);bone(knee,ankle,7.5,'#b1d2f5');bone(ankle,[ankle[0],61,ankle[2]-4],6,'#d8edff');
+  bone(shoulder,elbow,8.7,white);bone(elbow,hand,6,blue);
+ }
+ bone([0,-34,0],[0,1,0],21,white);bone([-10,-33,0],[10,-33,0],14,white);
+ bone([0,-48,0],[0,-54,0],17,white);
+}
+
+ function reset(){
+  motion=lean=turn=time=0;
+  figure(0);
+ }
+ function steer(yaw,pitch,roll){
+  turn=clamp(turn+2*yaw+roll,-.45,.45);
+ }
+ function update(dt,move){
+  if(!move && !motion && !lean && !turn && !time)return false;
+  const distance=move?len(move):0;
+  const rate=3.8*distance/(1.68*dt);
+  const x=distance?dot(move,right)/distance:0;
+  const ease=1-Math.exp(-dt*8);
+  motion+=((distance?Math.min(1,.35+rate*.14):0)-motion)*ease;
+  lean+=(x*.31+turn-lean)*ease;
+  turn*=1-ease;
+  if(!distance && Math.max(motion,Math.abs(lean),Math.abs(turn))<.004){
+   reset();return false;
+  }
+  time+=dt;
+  figure(time);
+  return true;
+ }
+ function composite(scene){
+  if(pilot.hidden)return scene;
+  const copy=document.createElement('canvas');
+  copy.width=scene.width;copy.height=scene.height;
+  const c=copy.getContext('2d');
+  c.drawImage(scene,0,0);
+  const r=pilot.getBoundingClientRect(),sx=copy.width/innerWidth,sy=copy.height/innerHeight;
+  c.imageSmoothingQuality='high';
+  c.drawImage(pilot,r.x*sx,r.y*sy,r.width*sx,r.height*sy);
+  return copy;
+ }
+ return {pilot,reset,steer,update,composite,get lean(){return lean},get motion(){return motion}};
+})();
+
 let kPos,kBend,kAxes,kStart,kGPU,kFolds;
 const kApply=(cols,x)=>add(add(mul(cols[0],x[0]),cols[1],x[1]),cols[2],x[2]);
 function initKlein(p=[.73,.78,.41],v=[.186,-.106,-1]){
  kPos=p.slice();kBend=[0,0,0];kAxes=[[1,0,0],[0,1,0],[0,0,1]];
  front=unit(v);right=unit(cross(front,Math.abs(front[1])>.999?[0,0,1]:[0,1,0]));up=cross(right,front);
  right=unit(add(right,up,-.43463));up=cross(right,front);
- level=0;kFolds=0;
+ level=0;kFolds=0;kPilot.reset();
  reduceKlein();kStart=clearance*2**(-level);
 }
 function reduceKlein(){

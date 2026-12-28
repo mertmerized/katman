@@ -12,6 +12,7 @@ body{margin:0;background:#04090f;color:#f6f8fc;font:14px "Segoe UI",Arial,sans-s
 canvas,#hud,.veil{position:fixed;inset:0;width:100%;height:100%;display:block}
 canvas{cursor:grab;outline:none}
 canvas:active{cursor:grabbing}
+#pilot{pointer-events:none;left:50%;top:56.25%;transform:translate(-50%,-50%);width:max(107px,min(21vh,36.6vw));height:auto;aspect-ratio:1}
 #hud,.veil{pointer-events:none;transition:opacity .3s}
 .veil{background:linear-gradient(180deg,#050911b3 0%,transparent 21%,transparent 69%,#03070edb 100%),radial-gradient(ellipse at center,transparent 40%,#0004)}
 .clean #hud,.clean .veil{opacity:0;visibility:hidden}
@@ -137,6 +138,13 @@ header .left{display:flex;align-items:center;gap:24px}
 #options .paletteLabel{font-weight:600;font-size:16px;padding:5px 0 12px}
 #options select{font-size:14px;font-weight:500}
 #options>p{margin:7px 0 0;font-size:13px}
+#airOptions{border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:5px}
+#airOptions summary{padding:6px 0;font-size:14px}
+#airOptions summary span{float:right;color:var(--faint);font-weight:400;font-size:12px}
+#airOptions label{display:grid;grid-template-columns:1fr 48px 38%;padding:6px 0}
+#airOptions input[type=range]{width:100%;margin:0}
+#airOptions output{text-align:right;font-variant-numeric:tabular-nums;color:var(--faint)}
+#airOptions input[type=checkbox]{justify-self:end;grid-column:3}
 #options::backdrop{background:#02060a26}
 #paletteGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:6px}
 #paletteGrid button{display:grid;grid-template-columns:1fr auto;justify-content:stretch;gap:7px;min-width:0;text-align:left;background:#12191e;border:1px solid #ffffff26;border-radius:13px;padding:9px 10px;color:#faf6ee;font-size:14px;font-weight:600;touch-action:pan-y}
@@ -170,6 +178,7 @@ header .left{display:flex;align-items:center;gap:24px}
 <body>
 <canvas tabindex="0" aria-label="Fraktal dünya. Sürükleyerek bak, W A S D ile uç."></canvas>
 <div class="veil"></div>
+<canvas id="pilot" width="600" height="600" aria-hidden="true" hidden></canvas>
 <div id="hud">
 <svg width="0" height="0" style="position:absolute;width:0;height:0"><defs>
  <path id="flake" d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9.5 4 12 6.5 14.5 4M9.5 20l2.5-2.5 2.5 2.5M4 10l3.25-.75L6.5 6M20 14l-3.25.75.75 3.25M6.5 18l.75-3.25L4 14M17.5 6l-.75 3.25L20 10"/>
@@ -184,14 +193,14 @@ header .left{display:flex;align-items:center;gap:24px}
 <div id="brand"><svg viewBox="0 0 44 44"><path d="M22 3 42 38H2L22 3ZM12 20.5h20L22 38ZM17 29.25h10L22 20.5Z"/></svg>SONSUZ</div>
 <div id="maps">
 <button id="mapButton" class="glass" aria-expanded="false" aria-controls="mapList" title="Harita seç (M)">
-<svg viewBox="0 0 24 24"><use href="#flake"/></svg><span>Koch Kar Tanesi</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+<svg viewBox="0 0 24 24"><use href="#klein"/></svg><span>Kleinian</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
 </button>
 <div id="mapList" class="glass" hidden>
 <div class="label">HARİTALAR</div>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#cave"/></svg><span>Bakır Geçitler</span><kbd>1</kbd></button>
-<button aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#flake"/></svg><span>Koch Kar Tanesi</span><kbd>2</kbd></button>
+<button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#flake"/></svg><span>Koch Kar Tanesi</span><kbd>2</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#pyramid"/></svg><span>Sierpinski Piramidi</span><kbd>3</kbd></button>
-<button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#klein"/></svg><span>Kleinian</span><kbd>4</kbd></button>
+<button aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#klein"/></svg><span>Kleinian</span><kbd>4</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#dodec"/></svg><span>Dodekahedron</span><kbd>5</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#five"/></svg><span>Kleinian 5-Fold</span><kbd>6</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#caram"/></svg><span>Carambollage</span><kbd>7</kbd></button>
@@ -229,6 +238,15 @@ header .left{display:flex;align-items:center;gap:24px}
 <dialog class="glass" id="options">
 <button class="round close" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
 <h2>Ayarlar</h2>
+<details id="airOptions">
+<summary>Atmosfer <span id="airStatus">Açık · V</span></summary>
+<label>Efektler<input type="checkbox" id="airEnabled" checked></label>
+<label>Hacimsel ışık <output for="volume">%60</output><input id="volume" type="range" value="60" step="5"></label>
+<label>Parlama <output for="bloom">%55</output><input id="bloom" type="range" value="55" step="5"></label>
+<label>Derinlik sisi <output for="fog">%50</output><input id="fog" type="range" value="50" step="5"></label>
+<label>Kozmik toz <output for="dust">%55</output><input id="dust" type="range" value="55" step="5"></label>
+<label>Parçacık sıklığı <output for="particles">%25</output><input id="particles" type="range" value="25" step="5"></label>
+</details>
 <div id="kleinOptions">
 <label>Geçit yapısı<select id="order" aria-describedby="orderHint"><option value="5">Sık · 36°</option><option value="6" selected>Dengeli · 30°</option><option value="10">Açık · 18°</option></select></label>
 <p id="orderHint" style="font-size:12px;margin:0 0 8px">Açıyı değiştirdiğinde uçuş başlangıç noktasına döner.</p>
@@ -255,6 +273,7 @@ header .left{display:flex;align-items:center;gap:24px}
 <div class="row">Haritalar · Doğrudan geçiş<span>M · 1 / 2 / 3 / 4 / 5 / 6 / 7</span></div>
 <div class="row">Başa dön · Görüntü kaydet<span>R · P</span></div>
 <div class="row">Tam ekran · Arayüzü gizle / göster<span>F · H</span></div>
+<div class="row">Atmosferi aç / kapat<span>V</span></div>
 <p>Dokunmatik ekranda sol alttaki kumandayla uç. Ekranı sürükleyerek yön ver.</p>
 <details id="caramInfo"><summary>Carambollage nasıl oluşuyor?</summary>
 <p>Büyük küreleri birbirine bağlayan küçük küre zincirlerinden birini seçip otomatik uçuşu başlat. Birleşim yerlerinde daha küçük halkalar ve kıvrımlar görebilirsin. Bazı yüzeyler yaklaştıkça düzleşir. Yeni geçitler bulmak için bir kürenin kenarına yönel.</p>
@@ -354,6 +373,11 @@ vec3 normal(vec3 p,float h){
  scene(p+e.yyx,h*.4)-scene(p-e.yyx,h*.4))+1e-8);
 }
 float occ(vec3 p,vec3 n,float h){return clamp(scene(p+n*h,h*.08)/h,0.,1.);}
+// Store distance in local clearance units alongside the display colour.
+// The atmosphere pass reads this channel. The opaque screen ignores it.
+float airDepth(float distanceToEye){
+ return min(1.,log2(1.+max(distanceToEye,0.))*.125);
+}
 // Apply only to the final display colour, after lighting and tone mapping.
 uniform vec3 colorRamp[6];
 vec3 gradePalette(vec3 rgb){
@@ -405,7 +429,7 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.22,.84,.99);
  if(palette==2)c=vec3(.76*c.r+.47*c.b,.45*c.r+.39*c.g,.94*c.b+.25*c.r);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(gradePalette(c),1.);
+ color=vec4(gradePalette(c),airDepth(t));
 }
 `);
 gl.linkProgram(program);
@@ -669,7 +693,7 @@ function iceProgram(v,f){
  gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
  const u={};
- for(const name of ['tintMap','depthMap','cam','res','fov','jitter','palette','colorRamp','frost','sight'])u[name]=gl.getUniformLocation(p,name);
+ for(const name of ['tintMap','depthMap','cam','res','fov','jitter','palette','colorRamp','frost','sight','airScale'])u[name]=gl.getUniformLocation(p,name);
  return {p,u};
 }
 function makeIce(){
@@ -792,8 +816,14 @@ precision highp float;
 uniform sampler2D tintMap;
 uniform highp sampler2D depthMap;
 uniform vec2 res,sight;
+uniform float fov,airScale;
 uniform int palette;
 out vec4 color;
+// Store distance in local clearance units alongside the display colour.
+// The atmosphere pass reads this channel. The opaque screen ignores it.
+float airDepth(float distanceToEye){
+ return min(1.,log2(1.+max(distanceToEye,0.))*.125);
+}
 // Apply only to the final display colour, after lighting and tone mapping.
 uniform vec3 colorRamp[6];
 vec3 gradePalette(vec3 rgb){
@@ -840,7 +870,8 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.14,.89,.84);
  if(palette==2)c=vec3(.78*c.z,.65*c.y,c.z*1.18);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(gradePalette(c),1.);
+ float rayLength=length(vec3((2.*gl_FragCoord.xy-res)/(res.y*fov),1.));
+ color=vec4(gradePalette(c),z<1.?airDepth(exp2(z*22.-15.)*rayLength*airScale):1.);
 }
 `);
  return {sky,flakes,vao,buffer,post,batch:little.length/8,fb:gl.createFramebuffer(),tex:gl.createTexture(),dep:gl.createTexture()};
@@ -862,13 +893,13 @@ function iceCloud(width,height,target){
  const viewScale=factor*Math.max(.23/clearance,3**(-level));
  const far=Math.min(8.8,67/viewScale);
  function visit(x,y,z,r,o,sign,nx,ny,h){
+  if(count>=iceData.length)return;
   const t=x*fx+y*fy+z*fz;
   if(t<=-r||t>far+r)return;
   const u=x*rx+y*ry+z*rz,v=x*ux+y*uy+z*uz;
   if(Math.abs(u)>t*tx+mx*r || Math.abs(v)>t*ty+my*r)return;
   const sizeGoal=target*(1+Math.min(3.5,Math.max(0,t*viewScale-2)*.32));
   if(r*size<t*sizeGoal){
-   if(count+8>iceData.length)return;
    iceData[count++]=u;iceData[count++]=v;iceData[count++]=t;iceData[count++]=o?-r:r;
    iceData[count++]=nx;iceData[count++]=ny;iceData[count++]=sign;iceData[count++]=h;
    return;
@@ -884,7 +915,7 @@ function iceCloud(width,height,target){
  }
  iceCount=count/8;
  if(iceCount===iceData.length/8)return iceCloud(width,height,target*1.42);
- iceScene.far=far;iceScene.factor=viewScale;
+ iceScene.far=far;iceScene.factor=viewScale;iceScene.airScale=factor/clearance;
 }
 function renderIce(width,height,sample=0){
  if(!iceScene)iceScene=makeIce();
@@ -922,8 +953,9 @@ function renderIce(width,height,sample=0){
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);
  gl.bindVertexArray(vao);use(flakes);gl.drawArraysInstanced(gl.POINTS,0,iceScene.batch,iceCount);
  gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
  use(post);
+ gl.uniform1f(post.u.airScale,iceScene.airScale);
  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.uniform1i(post.u.tintMap,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,dep);gl.uniform1i(post.u.depthMap,1);
  gl.drawArrays(gl.TRIANGLES,0,3);
@@ -1041,6 +1073,7 @@ function gatherTetra(width,height,pixelGoal){
  tetraCount=offset/8;
  if(tetraCount>=tetraBatch.length/8)return gatherTetra(width,height,pixelGoal*1.36);
  tetraGPU.view=view;tetraGPU.far=far*view;tetraGPU.goal=pixelGoal;
+ tetraGPU.airScale=factor/(view*clearance);
 }
 function makeTetra(){
  const sky=iceProgram(`#version 300 es
@@ -1146,6 +1179,8 @@ flat in float cut;
 flat in float inner;
 uniform int palette;
 uniform vec2 sight;
+uniform vec2 res;
+uniform float fov,airScale;
 out vec4 color;
 void main(){
  float e=min(bary.x,min(bary.y,bary.z));
@@ -1159,7 +1194,8 @@ void main(){
  if(palette==1)c=c.bgr*vec3(.86,1.,1.12);
  if(palette==2)c=vec3(.76*c.r,.66*c.g,c.r*.8+c.b*.42);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(c,1.);
+ float rayLength=length(vec3((2.*gl_FragCoord.xy-res)/(res.y*fov),1.));
+ color=vec4(c,min(1.,log2(1.+max(depth,0.)*airScale*rayLength)*.125));
 }
 `);
  const vertices=[];
@@ -1197,6 +1233,11 @@ uniform sampler2D tintMap;
 uniform vec2 res;
 uniform int palette;
 out vec4 color;
+// Store distance in local clearance units alongside the display colour.
+// The atmosphere pass reads this channel. The opaque screen ignores it.
+float airDepth(float distanceToEye){
+ return min(1.,log2(1.+max(distanceToEye,0.))*.125);
+}
 // Apply only to the final display colour, after lighting and tone mapping.
 uniform vec3 colorRamp[6];
 vec3 gradePalette(vec3 rgb){
@@ -1213,7 +1254,7 @@ void main(){
  vec3 c=textureLod(tintMap,p,0.).rgb;
  vec3 a=textureLod(tintMap,p,2.).rgb,b=textureLod(tintMap,p,3.8).rgb,d=textureLod(tintMap,p,5.6).rgb;
  c=c+.53*a*a+.45*b*b+.29*d*d;
- color=vec4(gradePalette(1.12*c/(.96+.26*c)),1.);
+ color=vec4(gradePalette(1.12*c/(.96+.26*c)),textureLod(tintMap,p,0.).a);
 }
 `);
  return {sky,mesh,vao,buffer,count:vertices.length/8,post,tex:gl.createTexture(),fbo:gl.createFramebuffer(),depth:gl.createRenderbuffer()};
@@ -1252,9 +1293,10 @@ function renderTetra(width,height,sample=0){
  gl.drawArrays(gl.TRIANGLES,0,3);
  gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
  gl.bindVertexArray(vao);use(mesh);
+ gl.uniform1f(mesh.u.airScale,tetraGPU.airScale);
  gl.drawArraysInstanced(gl.TRIANGLES,0,tetraGPU.count,tetraCount);
  gl.bindVertexArray(null);gl.disable(gl.DEPTH_TEST);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
  gl.bindTexture(gl.TEXTURE_2D,tex);gl.generateMipmap(gl.TEXTURE_2D);
  use(post);gl.uniform1i(post.u.tintMap,0);
  if(sample){gl.enable(gl.BLEND);gl.blendColor(0,0,0,1/(sample+1));gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);}
@@ -1269,13 +1311,82 @@ function kleinOrder(n){
  kRadius=Math.sqrt(3-kPower);
 }
 let kPower=4/3, kRadius=Math.sqrt(3-kPower);
+// Katman pilot. Keep the original 600 px drawing independent of WebGL
+// resolution and progressive sampling. Only the active map shows it.
+const kPilot=(()=>{
+ const pilot=document.getElementById('pilot'),ctx=pilot.getContext('2d');
+ let motion=0,lean=0,turn=0,time=0;
+// Project a small articulated luminous figure, with independent shoulders, hips and knees.
+function figure(t){
+ const c=ctx,walk=Math.sin(t*2.8),glide=motion;
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,600,600);c.translate(300,300+Math.sin(t*1.7)*4);c.rotate(lean);c.scale(1.06,1.06);
+ const g=c.createRadialGradient(0,0,0,0,0,156);
+ g.addColorStop(0,'rgba(255,255,255,.85)');g.addColorStop(.23,'rgba(173,221,255,.29)');g.addColorStop(.58,'rgba(136,198,255,.07)');g.addColorStop(1,'rgba(108,173,255,0)');
+ c.fillStyle=g;c.fillRect(-160,-160,320,320);
+ let ang=glide*.84,co=Math.cos(ang),si=Math.sin(ang);
+ function project([x,y,z]){
+  const k=670/(670-y*si-z*co);
+  return [x*k,(y*co-z*si)*k];
+ }
+ c.lineCap='round';c.lineJoin='round';c.shadowColor='#a8e1ff';c.shadowBlur=13;
+ function bone(a,b,r,col){
+  c.beginPath();c.moveTo(...project(a));c.lineTo(...project(b));c.strokeStyle=col;c.lineWidth=r;c.stroke();
+ }
+ const white='#fffefa',blue='#d0ecff';
+ for(let side of [-1,1]){
+  const sw=side*walk,hip=[side*7,2,0],knee=[side*9,29,4+sw*4+glide*5],ankle=[side*(11+glide*4),54,12+sw*6+glide*8];
+  const shoulder=[side*13,-34,0],elbow=[side*(20+glide*9),-15,4+sw*3],hand=[side*(24+glide*17+sw*2),4,6+glide*9];
+  bone(hip,knee,11,blue);bone(knee,ankle,7.5,'#b1d2f5');bone(ankle,[ankle[0],61,ankle[2]-4],6,'#d8edff');
+  bone(shoulder,elbow,8.7,white);bone(elbow,hand,6,blue);
+ }
+ bone([0,-34,0],[0,1,0],21,white);bone([-10,-33,0],[10,-33,0],14,white);
+ bone([0,-48,0],[0,-54,0],17,white);
+}
+
+ function reset(){
+  motion=lean=turn=time=0;
+  figure(0);
+ }
+ function steer(yaw,pitch,roll){
+  turn=clamp(turn+2*yaw+roll,-.45,.45);
+ }
+ function update(dt,move){
+  if(!move && !motion && !lean && !turn && !time)return false;
+  const distance=move?len(move):0;
+  const rate=3.8*distance/(1.68*dt);
+  const x=distance?dot(move,right)/distance:0;
+  const ease=1-Math.exp(-dt*8);
+  motion+=((distance?Math.min(1,.35+rate*.14):0)-motion)*ease;
+  lean+=(x*.31+turn-lean)*ease;
+  turn*=1-ease;
+  if(!distance && Math.max(motion,Math.abs(lean),Math.abs(turn))<.004){
+   reset();return false;
+  }
+  time+=dt;
+  figure(time);
+  return true;
+ }
+ function composite(scene){
+  if(pilot.hidden)return scene;
+  const copy=document.createElement('canvas');
+  copy.width=scene.width;copy.height=scene.height;
+  const c=copy.getContext('2d');
+  c.drawImage(scene,0,0);
+  const r=pilot.getBoundingClientRect(),sx=copy.width/innerWidth,sy=copy.height/innerHeight;
+  c.imageSmoothingQuality='high';
+  c.drawImage(pilot,r.x*sx,r.y*sy,r.width*sx,r.height*sy);
+  return copy;
+ }
+ return {pilot,reset,steer,update,composite,get lean(){return lean},get motion(){return motion}};
+})();
+
 let kPos,kBend,kAxes,kStart,kGPU,kFolds;
 const kApply=(cols,x)=>add(add(mul(cols[0],x[0]),cols[1],x[1]),cols[2],x[2]);
 function initKlein(p=[.73,.78,.41],v=[.186,-.106,-1]){
  kPos=p.slice();kBend=[0,0,0];kAxes=[[1,0,0],[0,1,0],[0,0,1]];
  front=unit(v);right=unit(cross(front,Math.abs(front[1])>.999?[0,0,1]:[0,1,0]));up=cross(right,front);
  right=unit(add(right,up,-.43463));up=cross(right,front);
- level=0;kFolds=0;
+ level=0;kFolds=0;kPilot.reset();
  reduceKlein();kStart=clearance*2**(-level);
 }
 function reduceKlein(){
@@ -1360,6 +1471,11 @@ vec3 normal(vec3 p,float h){
  world(p+d.yyx,h*.2)-world(p-d.yyx,h*.2))+vec3(1e-9));
 }
 float occ(vec3 p,vec3 n,float h){return clamp(world(p+n*h,h*.08)/h,0.,1.);}
+// Store distance in local clearance units alongside the display colour.
+// The atmosphere pass reads this channel. The opaque screen ignores it.
+float airDepth(float distanceToEye){
+ return min(1.,log2(1.+max(distanceToEye,0.))*.125);
+}
 // Apply only to the final display colour, after lighting and tone mapping.
 uniform vec3 colorRamp[6];
 vec3 gradePalette(vec3 rgb){
@@ -1407,7 +1523,7 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.22,.84,.99);
  if(palette==2)c=vec3(.76*c.r+.47*c.b,.45*c.r+.39*c.g,.94*c.b+.25*c.r);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(gradePalette(c),1.);
+ color=vec4(gradePalette(c),airDepth(t));
 }
 `);
   for(const name of ['origin','bend','axis','radius','K'])kGPU.u[name]=gl.getUniformLocation(kGPU.p,name);
@@ -1522,7 +1638,7 @@ function renderDodeca(width,height,sample=0){
 precision highp float;
 precision highp int;
 uniform vec2 res,jitter;
-uniform float fov,size,periodic;
+uniform float fov,size,periodic,airScale;
 uniform int palette,copies;
 uniform mat3 cam;
 uniform vec3 centers[24];
@@ -1595,6 +1711,11 @@ vec3 sky(vec3 ray){
  float halo=pow(max(0.,dot(ray,normalize(vec3(-.05,-1.,-.5)))),8.);
  return vec3(.008,.011,.033)+halo*vec3(.19,.126,.39)+stars*.85;
 }
+// Store distance in local clearance units alongside the display colour.
+// The atmosphere pass reads this channel. The opaque screen ignores it.
+float airDepth(float distanceToEye){
+ return min(1.,log2(1.+max(distanceToEye,0.))*.125);
+}
 // Apply only to the final display colour, after lighting and tone mapping.
 uniform vec3 colorRamp[6];
 vec3 gradePalette(vec3 rgb){
@@ -1644,7 +1765,7 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.2,.86,.95);
  if(palette==2)c=vec3(.82*c.b,.44*c.g,.93*c.b+.1*c.r);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(gradePalette(c),1.);
+ color=vec4(gradePalette(c),t<farT && steps<95.?airDepth(t*airScale):1.);
 }
 `);
   for(const name of ['size','centers','copies','periodic'])dGPU.u[name]=gl.getUniformLocation(dGPU.p,name);
@@ -1665,6 +1786,7 @@ void main(){
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height)}
  gl.uniform3fv(u.centers,centers);gl.uniform1i(u.copies,centers.length/3);
  gl.uniform1f(u.size,view);gl.uniform1f(u.periodic,k?0:D_PERIOD);
+ gl.uniform1f(u.airScale,rad/(view*clearance));
  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
  gl.uniform2f(u.res,width,height);gl.uniform1f(u.fov,fov);sendPalette(u);
  const jitter=[[0,0],[-.36,.12],[.36,-.12],[-.12,-.36],[.12,.36],[-.34,-.34],[.34,.34],[-.34,.34],[.34,-.34]][sample];
@@ -1851,6 +1973,11 @@ vec3 normal(vec3 p,float h){
                        world(p+a.yyx,h*.1)-world(p-a.yyx,h*.1))+vec3(1.e-10));
 }
 float occ(vec3 p,vec3 n,float h){return clamp(world(p+n*h,h*.1)/h,0.,1.);}
+// Store distance in local clearance units alongside the display colour.
+// The atmosphere pass reads this channel. The opaque screen ignores it.
+float airDepth(float distanceToEye){
+ return min(1.,log2(1.+max(distanceToEye,0.))*.125);
+}
 // Apply only to the final display colour, after lighting and tone mapping.
 uniform vec3 colorRamp[6];
 vec3 gradePalette(vec3 rgb){
@@ -1900,14 +2027,14 @@ void main(){
   if(palette==3)col=vec3(dot(col,vec3(.31,.55,.14)));
  }
  col=clamp((col*(2.51*col+.03))/(col*(2.43*col+.59)+.14),0.,1.);
- color=vec4(gradePalette(pow(col,vec3(.4545))),1.);
+ color=vec4(gradePalette(pow(col,vec3(.4545))),hit?airDepth(t):1.);
 }
 `);
   for(const name of ['origin','bend','axis','radius','flip','geometry','vertex'])
    f5GPU.u[name]=gl.getUniformLocation(f5GPU.p,name);
  }
  const {u,p}=f5GPU;
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.useProgram(p);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);gl.bindVertexArray(null);gl.useProgram(p);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
  gl.viewport(0,0,width,height);
  gl.uniformMatrix3fv(u.axis,false,f5View.axes.flat());gl.uniform3fv(u.origin,f5View.p);
@@ -1950,9 +2077,21 @@ function caClip(){
  return [caCoord[1]-caBounds[0],caCoord[2]-caBounds[1],caBounds[2]-caCoord[2]].map(x=>caNumber(x,level));
 }
 function caFold(x,b){return x>b?2n*b-x:x< -b?-2n*b-x:x}
+// Each move and precision change replaces caCoord. Looking around, changing
+// colours and refining a still share the same costly fixed-point transform.
+let caView;
 function caOrbit(forView=false){
- let [x,y,z]=caCoord,log=0,axes=caBasis,bend=[0,0,0],tone=0;
+ if(!forView)return caTrace(false);
+ if(!caView || caView.coord!==caCoord || caView.level!==level || caView.gap!==clearance){
+  caView={coord:caCoord,level,gap:clearance,transform:caTrace(true)};
+ }
+ return caView.transform;
+}
+function caTrace(forView){
+ let [x,y,z]=caCoord,log=0,axes=forView?caBasis.map(e=>e.slice()):null,bend=[0,0,0],tone=0;
  const unit2=caOne*caOne;
+ const lower=(22n*caOne+24n)/25n,upper=33n*caOne/25n;
+ let outside=false;
  // Past the first 22 folds, even the slowest branch expands by 6/5.
  // Stop as soon as the tail can never invert again (|z| >= 1).
  const stop=22+Math.ceil((level+39)/Math.log2(1.2));
@@ -1965,18 +2104,24 @@ function caOrbit(forView=false){
   if(i>=22 && (z>=caOne||z<=-caOne))break;
   // With both folded coordinates in [0.88,1.32] in absolute value,
   // the whole future orbit stays outside the unit sphere.
-  if(i>=22 && !forView){
+  if(i>=22 && !outside){
    const a=x<0n?-x:x,h=y<0n?-y:y;
-   if(a*25n>=22n*caOne && a*25n<=33n*caOne && h*25n>=22n*caOne && h*25n<=33n*caOne){
+   outside=a>=lower && a<=upper && h>=lower && h<=upper;
+   if(outside && !forView){
     const zoom=Math.floor(level-log);
     return Math.abs(caNumber(z-caCenter,zoom))*2**(level-log-zoom);
    }
   }
   const first=i<22,b=first?caBox:caJulia;
   const xx=caFold(x,b),yy=caFold(y,b);
-  if(forView && (xx!==x||yy!==y))axes=axes.map(e=>[xx===x?e[0]:-e[0],yy===y?e[1]:-e[1],e[2]]);
+  if(forView && (xx!==x||yy!==y)){
+   for(let j=0;j<3;j++){
+    if(xx!==x)axes[j][0]=-axes[j][0];
+    if(yy!==y)axes[j][1]=-axes[j][1];
+   }
+  }
   x=xx;y=yy;
-  const r2=x*x+y*y+z*z;
+  const r2=outside?unit2:x*x+y*y+z*z;
   const num=first?1n:6n,den=first?1n:5n;
   if(r2<unit2 && r2>0n){
    const v=[caNumber(x),caNumber(y),caNumber(z)];
@@ -1997,7 +2142,7 @@ function caOrbit(forView=false){
    if(i===21 && forView)tone=.37*Math.log1p(10*2**-log)+.085*Math.sin(4*caNumber(x)+2*caNumber(y))+.06*Math.cos(6*caNumber(y))+.116;
   }else{
    z-=caShift;log+=Math.log2(1.2);
-   if(forView)bend=mul(bend,1/1.2);
+   if(forView)for(let j=0;j<3;j++)bend[j]*=1/1.2;
   }
  }
  // Beyond the inversion sphere, z -> 1.2 z - .00225 has fixed height .01125.
@@ -2041,7 +2186,8 @@ uniform float fov,radius,weight,tone,depth;
 uniform int remain,palette;
 uniform bool moving;
 out vec4 color;
-float tint;
+vec3 caLast;
+float caWeight;
 float caSign;
 
 // Transport offsets through the already resolved reflections and inversions.
@@ -2053,7 +2199,7 @@ float caField(vec3 p,float eps){
  vec3 z=eye+axes*(x+l*bend)/d;
  float inv=d/radius;
  float clip=max(bounds.x+p.y,max(bounds.y+p.z,bounds.z-p.z));
- tint=tone;
+
  if(remain>0){
   float scale=weight;
   for(int i=0;i<22;i++){
@@ -2062,8 +2208,15 @@ float caField(vec3 p,float eps){
    float r=clamp(dot(z,z),1.e-20,1.);
    inv*=r;scale*=r;
    z/=r;z.xz=vec2(z.z,-z.x);
+   // Inside the fold box and outside the unit ball only quarter turns remain.
+   if(dot(z,z)>1.00001 && all(lessThanEqual(abs(z),vec3(.985)))){
+    int turns=(remain-i-1)&3;
+    if((turns&2)!=0)z.xz=-z.xz;
+    if((turns&1)!=0)z.xz=vec2(z.z,-z.x);
+    break;
+   }
   }
-  tint=.37*log(1.+scale*10.)+.085*sin(4.*z.x+2.*z.y)+.06*cos(6.*z.y)+.116;
+  caLast=z;caWeight=scale;
  }
  // Once |z.z| exceeds 1, height relative to .01125 grows exactly
  // like the derivative. Otherwise stop when tail error is subpixel.
@@ -2086,6 +2239,11 @@ vec3 caNormal(vec3 p,float h){
  return normalize(vec3(caSide(p+e.xyy,h*.04)-caSide(p-e.xyy,h*.04),
    caSide(p+e.yxy,h*.04)-caSide(p-e.yxy,h*.04),
    caSide(p+e.yyx,h*.04)-caSide(p-e.yyx,h*.04))+vec3(1.e-12));
+}
+// Store distance in local clearance units alongside the display colour.
+// The atmosphere pass reads this channel. The opaque screen ignores it.
+float airDepth(float distanceToEye){
+ return min(1.,log2(1.+max(distanceToEye,0.))*.125);
 }
 // Apply only to the final display colour, after lighting and tone mapping.
 uniform vec3 colorRamp[6];
@@ -2116,7 +2274,8 @@ void main(){
  vec3 sky=mix(vec3(.022,.043,.071),vec3(.084,.157,.19),smoothstep(-.16,.3,rd.z));
  vec3 col=sky;
  if(hit){
-  float region=tint;
+  float region=tone;
+  if(remain>0)region=.37*log(1.+caWeight*10.)+.085*sin(4.*caLast.x+2.*caLast.y)+.06*cos(6.*caLast.y)+.116;
   vec3 n=caNormal(p,h*2.);
   if(dot(n,rd)>0.)n=-n;
   p-=n*min(h,caField(p,h*.06));
@@ -2174,14 +2333,14 @@ void main(){
  if(palette==1)col=col.rbg*vec3(1.25,.68,.49);
  if(palette==2)col=vec3(.72*col.g+.32*col.r,.32*col.r+.17*col.g,.86*col.r+.44*col.b);
  if(palette==3)col=vec3(dot(col,vec3(.31,.55,.14)));
- color=vec4(gradePalette(pow(clamp(col,0.,1.),vec3(.4545))),1.);
+ color=vec4(gradePalette(pow(clamp(col,0.,1.),vec3(.4545))),hit?airDepth(t):1.);
 }
 `);
   for(const name of ['eye','bend','axes','radius','remain','weight','tone','bounds','depth','moving'])
    caGPU.u[name]=gl.getUniformLocation(caGPU.p,name);
  }
  const {u,p}=caGPU,v=caOrbit(true);
- gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);gl.useProgram(p);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);gl.bindVertexArray(null);gl.useProgram(p);
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
  gl.viewport(0,0,width,height);
  gl.uniformMatrix3fv(u.axes,false,v.axes.flat());gl.uniform3fv(u.eye,v.origin);
@@ -2220,6 +2379,367 @@ function sendPalette(u){
  if(palette>=rampStart && u.colorRamp)gl.uniform3fv(u.colorRamp,colorRamps[palette-rampStart].rgb);
 }
 
+// All maps accumulate unprocessed samples into one RGBA8 surface. Resolve
+// into the canvas without ever feeding bloom back into the next sample.
+let sceneTarget=null;
+const atmosphere=(()=>{
+ const master=document.getElementById('airEnabled');
+ const sliders=[...document.querySelectorAll('#airOptions input[type=range]')];
+ const amount=sliders.map(input=>Number(input.value)/100);
+ const offset=[0,0,0];
+ let gpu;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ reduced.addEventListener('change',()=>invalidate());
+ let idle=null,timer=0;
+ function animated(){
+  return quality!==1 && !reduced.matches && master.checked && amount[4]>0;
+ }
+ function stop(){
+  clearTimeout(timer);idle=null;
+ }
+ // The resolved RGB and depth stay on the GPU. Restore the small point
+ // footprints before adding new light, so overlapping halos never accumulate.
+ function pulse(){
+  if(!idle||document.hidden||!animated())return;
+  const {p,u}=gpu.dust;
+  gl.useProgram(p);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,idle.tex);
+  gl.uniform2f(u.res,canvas.width,canvas.height);gl.uniform1f(u.fov,fov);
+  gl.uniform3fv(u.offset,offset);gl.uniform1i(u.palette,palette);
+  gl.uniformMatrix3fv(u.cam,false,[...right,...up,...front]);
+  gl.uniform1i(u.particles,1);gl.uniform1f(u.seconds,performance.now()*.001);
+  const count=Math.round(1600*amount[4]);
+  gl.uniform1i(u.mode,3);gl.drawArrays(gl.POINTS,5200,count);
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+  gl.uniform1i(u.mode,2);gl.drawArrays(gl.POINTS,5200,count);
+  gl.disable(gl.BLEND);gl.bindTexture(gl.TEXTURE_2D,null);gl.useProgram(program);
+  timer=setTimeout(pulse,100);
+ }
+ function showStill(target){
+  stop();idle=target;
+  const w=canvas.width,h=canvas.height;
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,target.fb);
+  gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+  pulse();
+ }
+ document.addEventListener('visibilitychange',()=>{
+  clearTimeout(timer);
+  if(!document.hidden && idle)pulse();
+ });
+ function key(){return master.checked && amount.some(Boolean)?amount.join(','):'off'}
+ function update(){
+  document.getElementById('airStatus').textContent=(key()==='off'?'Kapalı':'Açık')+' · V';
+  invalidate();
+ }
+ master.onchange=update;
+ sliders.forEach((input,i)=>{
+  input.oninput=()=>{
+   amount[i]=Number(input.value)/100;
+   input.previousElementSibling.value='%'+input.value;
+   master.checked=true;
+   update();
+  };
+ });
+ function toggle(){
+  if(!amount.some(Boolean)){
+   sliders.forEach((input,i)=>{
+    input.value=input.defaultValue;
+    amount[i]=Number(input.value)/100;
+    input.previousElementSibling.value='%'+input.value;
+   });
+   master.checked=true;
+  }else master.checked=!master.checked;
+  update();
+ }
+ function travel(move){
+  // Keep the dust field periodic when changing fractal charts.
+  for(let i=0;i<3;i++)offset[i]=(offset[i]+move[i]*.55)%10;
+ }
+ const triangle=`#version 300 es
+ void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`;
+ function makePass(f,v=triangle){
+  const pass=iceProgram(v,f);
+  for(const name of ['lightDir','amount','offset','airMap','halfRes','particles','mode','seconds'])
+   pass.u[name]=gl.getUniformLocation(pass.p,name);
+  return pass;
+ }
+ function surface(mips){
+  const fb=gl.createFramebuffer(),tex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mips?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+  return {fb,tex};
+ }
+ function resize(target,w,h){
+  gl.bindTexture(gl.TEXTURE_2D,target.tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.bindTexture(gl.TEXTURE_2D,null);
+ }
+ function draw(renderScene,w,h,pass,settled){
+  stop();
+  if(key()==='off'){renderScene(w,h,pass);return}
+  gl.activeTexture(gl.TEXTURE0);
+  if(!gpu)gpu={
+   scatter:makePass(`#version 300 es
+precision highp float;
+uniform sampler2D tintMap;
+uniform vec2 res,halfRes;
+uniform vec3 lightDir;
+uniform vec4 amount;
+uniform float fov;
+out vec4 color;
+vec3 bright(vec3 c){
+ float l=dot(c,vec3(.26,.60,.14));
+ return c*smoothstep(.50,.92,l);
+}
+// Screen-space visibility of a sample of air. Test the segment from that
+// sample toward the light against the closest visible surfaces.
+float visibility(vec3 p,vec2 projection,float stride){
+ float transmittance=1.;
+ for(int i=0;i<3;i++){
+  p+=lightDir*stride;
+  vec2 uv=.5+projection*p.xy/p.z;
+  vec4 hit=textureLod(tintMap,uv,0.);
+  float wall=exp2(8.*hit.a)-1.;
+  float inside=1.-smoothstep(.44,.5,max(abs(uv.x-.5),abs(uv.y-.5)));
+  float shadow=smoothstep(.02,.22,(length(p)-wall)/max(wall,.1));
+  transmittance*=1.-.94*inside*shadow;
+  stride*=1.65;
+ }
+ return transmittance;
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/halfRes;
+ vec2 d=.5/res;
+ vec4 a=texture(tintMap,uv-d),b=texture(tintMap,uv+d);
+ vec4 c=texture(tintMap,uv+vec2(d.x,-d.y)),e=texture(tintMap,uv+vec2(-d.x,d.y));
+ vec3 highlights=.25*(bright(a.rgb)+bright(b.rgb)+bright(c.rgb)+bright(e.rgb));
+ float scatter=0.;
+ if(amount.x>0.){
+  vec2 projection=.5*fov*vec2(res.y/res.x,1.);
+  vec3 ray=normalize(vec3((uv-.5)/projection,1.));
+  float endZ=min(14.,exp2(2.*(a.a+b.a+c.a+e.a))-1.);
+  // Integrate single scattering to the first surface with exponential extinction.
+  float stepZ=endZ/7.;
+  float absorption=exp(-.135*stepZ),throughput=1.;
+  // Stagger the integration points to soften discrete shadow boundaries.
+  float phase=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  for(int i=0;i<7;i++){
+   float z=(.12+.76*phase+float(i))*stepZ;
+   scatter+=throughput*(1.-absorption)*visibility(ray*z,projection,.28+.29*z);
+   throughput*=absorption;
+  }
+  float alignment=max(0.,dot(ray,normalize(lightDir)));
+  scatter*=.42+.58*pow(alignment,9.);
+ }
+ color=vec4(highlights,scatter);
+}
+`),
+   composite:makePass(`#version 300 es
+precision highp float;
+uniform sampler2D tintMap,airMap;
+uniform vec2 res;
+uniform vec4 amount;
+out vec4 color;
+// Tent-filter several levels of the bright pass. The radii scale with the
+// viewport, including when adaptive rendering changes the pixel budget.
+vec3 spread(vec2 p,float lod){
+ vec2 d=vec2(exp2(lod))/res;
+ return .25*(textureLod(airMap,p+d,lod).rgb+textureLod(airMap,p-d,lod).rgb+
+  textureLod(airMap,p+vec2(d.x,-d.y),lod).rgb+textureLod(airMap,p+vec2(-d.x,d.y),lod).rgb);
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/res;
+ vec4 scene=texture(tintMap,uv);
+ float lod=max(0.,log2(res.y/360.));
+ vec3 nearGlow=spread(uv,lod),midGlow=spread(uv,lod+2.),farGlow=spread(uv,lod+4.);
+ vec3 bloom=.43*nearGlow+.35*midGlow+.22*farGlow;
+ float volume=textureLod(airMap,uv,1.+.45*lod).a;
+ float depth=scene.a*8.;
+ float fog=1.-exp(-.063*pow(max(0.,depth-1.05),2.));
+ // Sample the actual palette, keeping monochrome views neutral.
+ vec3 hue=(farGlow+.016)/(.016+max(farGlow.r,max(farGlow.g,farGlow.b)));
+ vec3 air=mix(vec3(1.),hue,.78);
+ // The open sky is already shaded by its map. Preserve its dark background.
+ float sky=smoothstep(.93,1.,scene.a);
+ vec3 c=mix(scene.rgb,.32*air,fog*.42*amount.z*(1.-.92*sky));
+ float forward=dot(farGlow,vec3(.26,.60,.14));
+ vec3 light=volume*(.12+.73*forward)*air*amount.x*(1.-.68*sky);
+ c+=(light+.68*bloom*amount.y)*(1.-c);
+ color=vec4(c,scene.a);
+}
+`),
+   dust:makePass(`#version 300 es
+precision highp float;
+uniform sampler2D tintMap,airMap;
+uniform vec2 res;
+uniform vec4 amount;
+uniform bool particles;
+uniform int palette;
+uniform highp int mode;
+in float depth;
+in float energy;
+flat in float glow;
+out vec4 color;
+void main(){
+ vec2 uv=gl_FragCoord.xy/res;
+ if(mode==3){color=texelFetch(tintMap,ivec2(gl_FragCoord.xy),0);return;}
+ vec2 p=2.*gl_PointCoord-1.;
+ float r2=dot(p,p);
+ float wall=exp2(8.*texture(tintMap,uv).a)-1.;
+ float visible=smoothstep(0.,.16,wall-depth);
+ vec4 light=textureLod(airMap,uv,3.);
+ vec3 tint=vec3(.68+.65*light.a*amount.x)+light.rgb;
+ if(particles){
+  if(glow>0.){
+   // Small white core, soft coloured penumbra. The same wall test clips both.
+   vec3 aura=mix(vec3(.39,.77,1.),vec3(1.,.76,.39),smoothstep(1.25,1.75,glow));
+   if(palette==3)aura=vec3(.8);
+   float halo=.55*exp(-25.*r2)+.15*exp(-4.6*r2);
+   vec3 c=vec3(1.25)*exp(-138.*r2)+aura*halo;
+   color=vec4(c*energy*visible,0.);
+  }else{
+   color=vec4((.36+.28*tint)*exp(-6.*r2)*energy*visible,0.);
+  }
+  return;
+ }
+ float mote=exp(-10.*r2)+.19*exp(-3.*r2);
+ color=vec4(tint*visible*energy*amount.w*mote,0.);
+}
+`,`#version 300 es
+precision highp float;
+uniform mat3 cam;
+uniform vec2 res;
+uniform vec3 offset;
+uniform float fov;
+uniform bool particles;
+uniform int mode;
+uniform float seconds;
+out float depth;
+out float energy;
+flat out float glow;
+uint hash(uint n){
+ n^=n>>16;n*=0x7feb352du;n^=n>>15;n*=0x846ca68bu;
+ return n^(n>>16);
+}
+void main(){
+ uint id=uint(gl_VertexID)*4u;
+ vec3 seed=vec3(hash(id),hash(id+1u),hash(id+2u))/4294967296.;
+ float power=float(hash(id+3u))/4294967296.;
+ // All cell widths divide the travel wrap distance. The nearest layer
+ // fits in a narrow passage and fades out before wrapping at its boundary.
+ bool closeGrain=gl_VertexID<1250;
+ float cell=particles?2.5:(closeGrain?10./3.:10.);
+ vec3 p=mod(cell*seed-offset,cell)-.5*cell;
+ vec3 v=p*cam;
+ depth=length(p);
+ float fade=smoothstep(.22,.74,depth)*(1.-smoothstep(.36*cell,.5*cell,depth));
+ float size=(.8+power*power*2.7)*res.y/720.*sqrt(2.7/max(.35,depth));
+ if(closeGrain)size*=.56;
+ gl_PointSize=clamp(size*2.5,2.,24.);
+ energy=fade*min(1.,size*size)*(.22+.78*power);
+ glow=0.;
+ if(particles){
+  bool luminous=gl_VertexID%5==0;
+  // The static cache includes ordinary grains. Idle passes only touch lights.
+  if((mode==1 && luminous)||(mode>=2 && !luminous)){
+   gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;
+  }
+  float scale=clamp(res.y/720.,.62,2.5)*sqrt(.83/max(.22,depth));
+  float width=(.74+.54*power)*scale;
+  gl_PointSize=luminous?clamp(33.*width,13.,68.):clamp(5.*width,2.,14.);
+  float envelope=smoothstep(.16,.46,depth)*(1.-smoothstep(.86,1.23,depth));
+  energy=envelope*(.58+.42*power);
+  glow=luminous?1.+float(hash(id+91273u))/4294967296.:0.;
+  if(luminous && seconds>=0.){
+   float wave=.5+.5*sin(seconds*(1.05+power*1.25)+seed.x*6.2831853);
+   energy*=.21+1.12*wave*wave*(3.-2.*wave);
+  }
+ }
+ gl_Position=vec4(v.xy*fov*vec2(res.y/res.x,1.),0.,v.z);
+}
+`),
+   scene:surface(false),air:surface(true)
+  };
+  const {scatter,composite,dust,scene,air}=gpu;
+  let target=null;
+  if(settled && animated()){
+   const slot=homePose?'home':'still';
+   target=gpu[slot]??=surface(false);
+   if(target.w!==w||target.h!==h){
+    resize(target,w,h);target.w=w;target.h=h;
+   }
+  }
+  const sw=Math.ceil(w/2),sh=Math.ceil(h/2);
+  if(gpu.w!==w||gpu.h!==h){
+   resize(scene,w,h);resize(air,sw,sh);
+   gpu.w=w;gpu.h=h;
+  }
+  sceneTarget=scene.fb;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
+  renderScene(w,h,pass);
+  sceneTarget=null;
+  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,air.fb);
+  gl.viewport(0,0,sw,sh);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,scene.tex);
+  function use({p,u}){
+   gl.useProgram(p);
+   gl.uniform2f(u.res,w,h);gl.uniform1f(u.fov,fov);
+   gl.uniform1i(u.tintMap,0);gl.uniform1i(u.airMap,1);
+   gl.uniform4fv(u.amount,amount,0,4);
+  }
+  use(scatter);
+  gl.uniform2f(scatter.u.halfRes,sw,sh);
+  // The two tunnel maps already emit light along their world axes.
+  // Blend between them continuously as the camera rotates.
+  let light=[-.62,.72,.48];
+  if(worlds[map].key==='kleinian'||worlds[map].key==='bakir'){
+   const axis=unit(front.map(x=>x**7));
+   light=[dot(axis,right),dot(axis,up),dot(axis,front)];
+  }
+  gl.uniform3fv(scatter.u.lightDir,light);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target?.fb??null);gl.viewport(0,0,w,h);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,air.tex);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  use(composite);gl.drawArrays(gl.TRIANGLES,0,3);
+  const particleCount=Math.round(1600*amount[4]);
+  if(amount[3] || particleCount){
+   use(dust);gl.uniform3fv(dust.u.offset,offset);
+   gl.uniformMatrix3fv(dust.u.cam,false,[...right,...up,...front]);
+   gl.uniform1i(dust.u.palette,palette);
+   gl.uniform1i(dust.u.mode,target?1:0);
+   gl.uniform1f(dust.u.seconds,animated()?performance.now()*.001:-1);
+   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+   const grains=5200;
+   if(amount[3]){
+    gl.uniform1i(dust.u.particles,0);
+    gl.drawArrays(gl.POINTS,0,grains);
+   }
+   if(particleCount){
+    // Adding points leaves the positions of the existing ones unchanged.
+    gl.uniform1i(dust.u.particles,1);
+    gl.drawArrays(gl.POINTS,grains,particleCount);
+   }
+   gl.disable(gl.BLEND);
+  }
+  gl.bindTexture(gl.TEXTURE_2D,null);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,null);
+  gl.useProgram(program);
+  if(target){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+   showStill(target);
+  }
+ }
+ return {draw,travel,reset:()=>offset.fill(0),key,toggle,animated,stop,showStill,get idle(){return idle}};
+})();
+
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const startRadius=clearance;
@@ -2227,18 +2747,44 @@ const worlds=[
  {key:'bakir',symbol:'#cave',info:'oldInfo',color:'Bakır ve buz',base:3,initial:()=>startRadius,init,travel,render},
  {key:'koch',symbol:'#flake',info:'iceInfo',color:'Kutup buzu',base:3,initial:()=>iceStart,init:initIce,travel:travelIce,render:renderIce},
  {key:'sierpinski',symbol:'#pyramid',info:'pyramidInfo',color:'Kehribar',base:2,initial:()=>tetraStart,init:initTetra,travel:travelTetra,render:renderTetra},
- {key:'kleinian',symbol:'#klein',info:'kleinInfo',color:'Zümrüt',base:2,initial:()=>kStart,init:initKlein,travel:travelKlein,render:renderKlein},
+ {key:'kleinian',symbol:'#klein',info:'kleinInfo',color:'Zümrüt',base:2,initial:()=>kStart,init:initKlein,travel:travelKlein,render:renderKlein,steer:kPilot.steer,pose:kPilot.update},
  {key:'dodecahedron',symbol:'#dodec',info:'dodecInfo',color:'Safir',base:D_BASE,initial:()=>dStart,init:initDodeca,travel:travelDodeca,render:renderDodeca},
  {key:'kleinian5',symbol:'#five',info:'fiveInfo',color:'Fildişi ve mercan',base:2,initial:()=>f5Start,init:initFive,travel:travelFive,render:renderFive},
  {key:'carambollage',symbol:'#caram',info:'caramInfo',color:'Mercan ve yeşim',base:2,initial:()=>caStart,init:initCarambollage,travel:travelCarambollage,render:renderCarambollage,angle:innerWidth<innerHeight?68:53,motionBudget:260000}
 ];
+for(const world of worlds){
+ const renderScene=world.render,reset=world.init;
+ world.render=(w,h,pass=0,settled=false)=>atmosphere.draw(renderScene,w,h,pass,settled);
+ world.init=(...args)=>{atmosphere.reset();reset(...args)};
+}
 let map=worlds.findIndex(w=>'#'+w.key===location.hash);
-if(map<0)map=worlds.length-1;
+if(map<0)map=worlds.findIndex(w=>w.key==='kleinian');
 worlds[map].init();
 fov=1/Math.tan(70*Math.PI/360);
 const keys=new Set();
 let auto=false, speed=1, wheel=0, stick=[0,0], dragging=null, turning=null;
-let changed=true, sample=0, last=0, lastMotion=-Infinity, quality=0, budget=825000, slow=0, fast=0;
+let changed=true, sample=0, last=0, lastMotion=-Infinity, quality=0;
+const budgets=worlds.map(w=>w.motionBudget??825000);
+let budget=budgets[map], slow=0, fast=0, queued=false, stillTimer=0;
+const stillPixels=[2700000,1400000,4600000];
+const zoomFormat=new Intl.NumberFormat('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+let zoomText='';
+function wake(){
+ if(queued||document.hidden)return;
+ clearTimeout(stillTimer);
+ queued=true;
+ requestAnimationFrame(frame);
+}
+function invalidate(){
+ atmosphere.stop();
+ homePose=false;
+ changed=true;
+ wake();
+}
+function canFly(){
+ return !isModal() && $('mapList').hidden &&
+  (auto || keys.size || wheel || turning || dragging?.forward || stick[0] || stick[1]);
+}
 let toastTimer;
 const isModal=()=>$('options').open||$('help').open;
 function toast(msg){
@@ -2248,7 +2794,7 @@ function toast(msg){
 function hintOff(){$('hint').style.opacity=0}
 function setAuto(value){
  auto=value;
- if(auto)hintOff();
+ if(auto){hintOff();wake()}
  $('play').setAttribute('aria-label',auto?'Uçuşu durdur':'Otomatik uçuşu başlat');
  $('playLabel').textContent=auto?'Uçuşu durdur':'Otomatik uçuş';
  $('play').querySelector('path').setAttribute('d',auto?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 4.9Q6 3 8 4L20 11Q21.5 12 20 13L8 20Q6 21 6 19Z');
@@ -2265,22 +2811,24 @@ function release(){
 }
 function home(){
  toggleMaps(false);
- release();setAuto(false);setSpeed(1);worlds[map].init();changed=true;
+ release();setAuto(false);setSpeed(1);worlds[map].init();invalidate();homePose=true;
  document.body.classList.remove('clean');$('hint').style.opacity=1;
 }
 function rotate(yaw,pitch,roll=0){
+ worlds[map].steer?.(yaw,pitch,roll);
  const rot=(a,b,t)=>add(mul(a,Math.cos(t)),b,Math.sin(t));
  front=unit(rot(front,right,yaw));right=unit(cross(front,up));
  front=unit(rot(front,up,pitch));up=unit(cross(right,front));
- right=unit(rot(right,up,roll));up=unit(cross(right,front));changed=true;
+ right=unit(rot(right,up,roll));up=unit(cross(right,front));invalidate();
 }
 function target(x,y){
  const u=(x*2-innerWidth)/innerHeight/fov,v=(innerHeight-2*y)/innerHeight/fov;
+ wake();
  turning=[Math.atan(u),Math.atan2(v,Math.hypot(1,u))];
 }
 function magnification(){
  const log=level*Math.log10(worlds[map].base)+Math.log10(worlds[map].initial()/clearance);
- if(log<5)return Math.pow(10,log).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+'×';
+ if(log<5)return zoomFormat.format(10**log)+'×';
  let e=Math.floor(log),s=Math.pow(10,log-e);
  if(s>=9.995){s=1;e++}
  return s.toFixed(2).replace('.',',')+' · 10<sup>'+e+'</sup>×';
@@ -2307,40 +2855,144 @@ function advance(dt){
  const move=add(add(mul(front,rel[2]*factor+delta),right,rel[0]*factor),up,rel[1]*factor);
  const dist=len(move);
  if(dist>1e-8){
-  worlds[map].travel(mul(move,1/dist),dist);
-  changed=true;
+  const dir=mul(move,1/dist);
+  worlds[map].travel(dir,dist);
+  atmosphere.travel(move);
+  invalidate();
+  return move;
  }
+}
+// Count slow frames within a short window. Alternating 16/33 ms frames
+// are common with vsync and never triggered the old consecutive-frame rule.
+function adapt(elapsed){
+ if(elapsed>25){
+  slow+=elapsed>45?2:1;
+  fast=0;
+  if(slow>=3){
+   budget=Math.max(145000,Math.round(budget*.74));
+   slow=0;
+  }
+ }else if(elapsed<19){
+  fast++;
+  if(fast%5===0)slow=0;
+  if(fast>=45){
+   const cap=Math.min(worlds[map].motionBudget??1150000,
+     innerWidth*innerHeight*Math.max(devicePixelRatio,1)**2);
+   if(budget<cap)budget=Math.min(cap,Math.round(budget*1.12));
+   fast=0;
+  }
+ }
+ budgets[map]=budget;
+}
+// Keep just one resolved home view on the GPU, bounded by the still budget.
+// Any untracked camera change (including developer tools) calls invalidate().
+let homePose=false, homeCache=null;
+function homeKey(){
+ return [map,innerWidth,innerHeight,devicePixelRatio,fov,palette,quality,kPower,R,T,atmosphere.key(),atmosphere.animated()].join('/');
+}
+function rememberHome(){
+ if(atmosphere.idle){
+  if(!homeCache)homeCache={};
+  homeCache.still=atmosphere.idle;homeCache.key=homeKey();return;
+ }
+ if(homeCache)homeCache.still=null;
+ if(!homeCache?.tex){
+  const tex=gl.createTexture(),fb=gl.createFramebuffer();
+  if(!tex || !fb)return;
+  homeCache={tex,fb};
+ }
+ const {tex,fb}=homeCache;
+ gl.bindTexture(gl.TEXTURE_2D,tex);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+ gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGB8,0,0,canvas.width,canvas.height,0);
+ gl.bindTexture(gl.TEXTURE_2D,null);
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fb);
+ gl.framebufferTexture2D(gl.READ_FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,tex,0);
+ homeCache.key=gl.checkFramebufferStatus(gl.READ_FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE?homeKey():null;
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+}
+function restoreHome(){
+ if(!homeCache || homeCache.key!==homeKey())return false;
+ const pixels=stillPixels[quality],w=drawWidth(pixels),h=drawHeight(pixels);
+ if(canvas.width!==w || canvas.height!==h){canvas.width=w;canvas.height=h}
+ gl.viewport(0,0,w,h);
+ if(homeCache.still){atmosphere.showStill(homeCache.still);return true}
+ atmosphere.stop();
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,homeCache.fb);
+ gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+ return true;
 }
 function frame(now){
- let elapsed=last?now-last:16.67;last=now;
- if(!isModal()&&$('mapList').hidden&&!document.hidden)advance(clamp(elapsed*.001,.001,.075));
+ if(document.hidden){queued=false;last=0;return}
+ const elapsed=last?now-last:16.67;
+ last=now;
+ // Keep queued true during advance so rotate/invalidate coalesce into this frame.
+ const dt=clamp(elapsed*.001,.001,.075);
+ const motion=canFly()?advance(dt):null;
+ const settling=worlds[map].pose?.(dt,motion);
+ const passes=map===1?1:quality===1?5:9;
  if(changed){
-  if(now-lastMotion<120 && quality===0){
-   if(elapsed>26){slow++;fast=0}else if(elapsed<19){fast++;slow=0}
-   if(slow>=4){budget=Math.max(145000,budget*.74);slow=0}
-   if(fast>=45){budget=Math.min(1150000,budget*1.12);fast=0}
-  }
+  if(quality===0 && (canFly() || dragging) && now-lastMotion<120)adapt(now-lastMotion);
   lastMotion=now;sample=0;
-  $('zoom').innerHTML=magnification();
-  document.body.classList.toggle('flying',!!$('reticle').checked && (keys.size>0||!!wheel||!!dragging||!!turning||auto||stick.some(Boolean)));
-  if(keys.size||wheel||dragging||turning||auto||stick.some(Boolean))hintOff();
-  draw([Math.min(budget,worlds[map].motionBudget??budget),350000,1750000][quality],0);
+  const text=magnification();
+  if(text!==zoomText){$('zoom').innerHTML=text;zoomText=text}
+  const flying=!!canFly() || !!dragging;
+  document.body.classList.toggle('flying',flying && $('reticle').checked);
+  if(flying)hintOff();
+  if(homePose && restoreHome())sample=passes;
+  else draw(quality===0?budget:quality===1?350000:1750000,0);
   changed=false;
- }else if(now-lastMotion>175 && sample<(map===1?1:(quality===1?5:9))){
+ }else if(now-lastMotion>=175 && sample<passes){
   document.body.classList.remove('flying');
-  draw([2700000,1400000,4600000][quality],map===1?++sample:sample++);
+  const pixels=stillPixels[quality];
+  if(map===1)draw(pixels,++sample);
+  else{
+   // Only Koch and Carambollage use a cheaper motion shader or LOD.
+   // Reuse the centre sample when the exact same pixels are already present.
+   if(!sample && worlds[map].key!=='carambollage' && canvas.width===drawWidth(pixels) && canvas.height===drawHeight(pixels))sample=1;
+   draw(pixels,sample++);
+  }
+  if(homePose && sample===passes)rememberHome();
  }
- requestAnimationFrame(frame);
+ queued=false;
+ if(canFly() || settling)wake();
+ else{
+  last=0;
+  if(sample<passes){
+   const delay=175-(now-lastMotion);
+   if(delay>0)stillTimer=setTimeout(wake,delay);
+   else wake();
+  }
+ }
 }
+function drawRatio(pixels){
+ return Math.min(Math.max(devicePixelRatio,1),Math.sqrt(pixels/(innerWidth*innerHeight)));
+}
+function drawWidth(pixels){return Math.max(1,Math.round(innerWidth*drawRatio(pixels)))}
+function drawHeight(pixels){return Math.max(1,Math.round(innerHeight*drawRatio(pixels)))}
 function draw(pixels,pass){
- const ratio=Math.min(Math.max(devicePixelRatio,1),Math.sqrt(pixels/(innerWidth*innerHeight)));
- worlds[map].render(Math.max(1,Math.round(innerWidth*ratio)),Math.max(1,Math.round(innerHeight*ratio)),pass);
+ const settled=map===1?pass===1:pass===8;
+ worlds[map].render(drawWidth(pixels),drawHeight(pixels),pass,settled);
 }
 function shot(){
  const link=document.createElement('a');
  link.download='Sonsuz-'+Date.now()+'.png';
- if(sample===0){if(map===1)draw(2700000,1);else for(let i=0;i<5;i++)draw(2700000,i)}
- canvas.toBlob(b=>{
+ if(sample===0 || changed){
+  const pixels=Math.max(2700000,stillPixels[quality]);
+  if(map===1){draw(pixels,1);sample=1}
+  else{
+   // The export is also the start of the still refinement, even mid-flight.
+   const pending=changed;
+   changed=false;
+   for(sample=0;sample<5;sample++)draw(pixels,sample);
+   changed=pending;
+  }
+  if(pixels!==stillPixels[quality])sample=0;
+  document.body.classList.remove('flying');
+ }
+ kPilot.composite(canvas).toBlob(b=>{
   if(!b){toast('Görüntü kaydedilemedi');return}
   link.href=URL.createObjectURL(b);link.click();setTimeout(()=>URL.revokeObjectURL(link.href),8000);
   toast('PNG kaydı hazır');
@@ -2361,6 +3013,7 @@ function openPanel(id){
 }
 $('controls').onclick=()=>openPanel('help');$('settings').onclick=()=>openPanel('options');
 document.querySelectorAll('dialog').forEach(d=>{
+ d.addEventListener('close',wake);
  d.querySelector('.close').onclick=()=>d.close();
  d.onclick=e=>{
   if(e.target===d){
@@ -2371,7 +3024,7 @@ document.querySelectorAll('dialog').forEach(d=>{
 });
 $('order').onchange=e=>{
  kleinOrder(Number(e.target.value));
- if(worlds[map].key==='kleinian'){release();setAuto(false);initKlein();changed=true;}
+ if(worlds[map].key==='kleinian'){release();setAuto(false);worlds[map].init();invalidate();}
 };
 const paletteButtons=colorRamps.map(({name,stops},i)=>{
  const index=rampStart+i;
@@ -2388,13 +3041,13 @@ function setPalette(index){
  palette=index;
  $('palette').selectedIndex=index;
  paletteButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i+rampStart===index)));
- changed=true;
+ invalidate();
 }
 $('palette').oninput=e=>setPalette(e.target.selectedIndex);
 let customAngle=false;
-$('angle').oninput=e=>{customAngle=true;fov=1/Math.tan(+e.target.value*Math.PI/360);$('angleValue').value=e.target.value+'°';changed=true};
-$('quality').onchange=e=>{quality=e.target.selectedIndex;changed=true};
-$('reticle').onchange=()=>changed=true;
+$('angle').oninput=e=>{customAngle=true;fov=1/Math.tan(+e.target.value*Math.PI/360);$('angleValue').value=e.target.value+'°';invalidate()};
+$('quality').onchange=e=>{quality=e.target.selectedIndex;invalidate()};
+$('reticle').onchange=()=>invalidate();
 $('play').onclick=$('playLabel').onclick=()=>setAuto(!auto);
 $('slow').onclick=()=>setSpeed(speed/2);
 $('fast').onclick=()=>setSpeed(speed*2);
@@ -2405,6 +3058,11 @@ document.addEventListener('fullscreenchange',()=>{
 const actions={KeyM:()=>toggleMaps(),Digit1:()=>selectMap(0),Digit2:()=>selectMap(1),Digit3:()=>selectMap(2),Digit4:()=>selectMap(3),Digit5:()=>selectMap(4),Digit6:()=>selectMap(5),Digit7:()=>selectMap(6),Space:()=>setAuto(!auto),KeyR:home,KeyP:shot,KeyF:fullscreen,KeyH:hide,Equal:() =>setSpeed(speed*2),Minus:()=>setSpeed(speed/2),Slash:()=>openPanel('help'),Escape:()=>{setAuto(false);release();document.body.classList.remove('clean')}};
 addEventListener('keydown',e=>{
  if(isModal()||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.code==='KeyV'){
+  e.preventDefault();
+  if(!e.repeat)atmosphere.toggle();
+  return;
+ }
  if(!$('mapList').hidden && e.code==='Escape'){toggleMaps(false);return}
  if(e.key==='?'||e.key==='+'||e.key==='-'){
   e.preventDefault();if(!e.repeat)actions[e.key==='?'?'Slash':e.key==='+'?'Equal':'Minus']();return;
@@ -2413,18 +3071,23 @@ addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)actions[e.code]();return;
  }
  if(!['KeyW','KeyA','KeyS','KeyD','KeyE','KeyQ','KeyX','KeyZ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','ShiftLeft','ShiftRight'].includes(e.code))return;
- e.preventDefault();keys.add(e.code);
+ e.preventDefault();keys.add(e.code);wake();
  if((e.code==='KeyS'||e.code==='KeyW')&&auto)setAuto(false);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>{release();setAuto(false)});
-addEventListener('resize',()=>{changed=true});
+addEventListener('resize',invalidate);
+document.addEventListener('visibilitychange',()=>{
+ last=0;
+ if(!document.hidden)wake();
+});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.onpointerdown=e=>{
  if(dragging||e.button===1)return;
  canvas.setPointerCapture(e.pointerId);
  dragging={id:e.pointerId,x:e.clientX,y:e.clientY,travel:0,forward:e.button===2};
  turning=null;
+ if(dragging.forward)wake();
 };
 canvas.onpointermove=e=>{
  if(dragging?.id!==e.pointerId)return;
@@ -2442,6 +3105,7 @@ canvas.onlostpointercapture=e=>{if(dragging?.id===e.pointerId)dragging=null};
 canvas.ondblclick=()=>{if(document.body.classList.contains('clean'))hide();else setAuto(!auto)};
 canvas.addEventListener('wheel',e=>{
  e.preventDefault();if(auto)setAuto(false);
+ wake();
  wheel=clamp(wheel-e.deltaY*(e.deltaMode===1?.055:.0024)*speed,-2.5,2.5);
 },{passive:false});
 function resetPad(){
@@ -2450,6 +3114,7 @@ function resetPad(){
 function movePad(e){
  if(!$('pad').hasPointerCapture(e.pointerId))return;
  const r=$('pad').getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ wake();
  stick=mul([x,y],1/Math.max(28,Math.hypot(x,y)));
  $('pad').style.cssText='--x:'+stick[0]*25+'px;--y:'+stick[1]*25+'px';
 }
@@ -2457,18 +3122,18 @@ $('pad').onpointerdown=e=>{setAuto(false);$('pad').setPointerCapture(e.pointerId
 $('pad').onpointermove=movePad;$('pad').onlostpointercapture=resetPad;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();release();setAuto(false);toast('Grafik bağlantısı yenileniyor')});
 canvas.addEventListener('webglcontextrestored',()=>location.reload());
-requestAnimationFrame(frame);
 
 
 function toggleMaps(open=$('mapList').hidden){
  $('mapList').hidden=!open;
  $('mapButton').setAttribute('aria-expanded',String(open));
  if(open){document.body.classList.remove("clean");release()}
+ else if(auto)wake();
 }
 function selectMap(index,initial=false){
  toggleMaps(false);
  if(!initial && map===index)return;
- map=index;
+ map=index;budget=budgets[index];slow=fast=0;lastMotion=-Infinity;
  if(!customAngle){
   const degrees=worlds[map].angle??70;
   $('angle').value=degrees;$('angleValue').value=degrees+'°';
@@ -2479,7 +3144,7 @@ function selectMap(index,initial=false){
   if(i===index)$('mapButton').querySelector('span').textContent=b.querySelector('span').textContent;
  });
  $('mapButton').querySelector('use').setAttribute('href',worlds[index].symbol);
- $('kleinOptions').hidden=worlds[map].key!=='kleinian';
+ kPilot.pilot.hidden=$('kleinOptions').hidden=worlds[map].key!=='kleinian';
  $('palette').options[0].textContent=worlds[map].color;
  worlds.forEach((w,i)=>{$(w.info).hidden=i!==index;$(w.info).open=false;});
  setPalette(0);
@@ -2489,6 +3154,7 @@ $('mapButton').onclick=()=>toggleMaps();
 $('mapList').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>selectMap(i));
 document.addEventListener('pointerdown',e=>{if(!$('maps').contains(e.target))toggleMaps(false)});
 selectMap(map,true);
+homePose=true;
 </script>
 </body>
 </html>

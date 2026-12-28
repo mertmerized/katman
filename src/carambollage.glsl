@@ -8,7 +8,8 @@ uniform float fov,radius,weight,tone,depth;
 uniform int remain,palette;
 uniform bool moving;
 out vec4 color;
-float tint;
+vec3 caLast;
+float caWeight;
 float caSign;
 
 // Transport offsets through the already resolved reflections and inversions.
@@ -20,7 +21,7 @@ float caField(vec3 p,float eps){
  vec3 z=eye+axes*(x+l*bend)/d;
  float inv=d/radius;
  float clip=max(bounds.x+p.y,max(bounds.y+p.z,bounds.z-p.z));
- tint=tone;
+
  if(remain>0){
   float scale=weight;
   for(int i=0;i<22;i++){
@@ -29,8 +30,15 @@ float caField(vec3 p,float eps){
    float r=clamp(dot(z,z),1.e-20,1.);
    inv*=r;scale*=r;
    z/=r;z.xz=vec2(z.z,-z.x);
+   // Inside the fold box and outside the unit ball only quarter turns remain.
+   if(dot(z,z)>1.00001 && all(lessThanEqual(abs(z),vec3(.985)))){
+    int turns=(remain-i-1)&3;
+    if((turns&2)!=0)z.xz=-z.xz;
+    if((turns&1)!=0)z.xz=vec2(z.z,-z.x);
+    break;
+   }
   }
-  tint=.37*log(1.+scale*10.)+.085*sin(4.*z.x+2.*z.y)+.06*cos(6.*z.y)+.116;
+  caLast=z;caWeight=scale;
  }
  // Once |z.z| exceeds 1, height relative to .01125 grows exactly
  // like the derivative. Otherwise stop when tail error is subpixel.
@@ -73,7 +81,8 @@ void main(){
  vec3 sky=mix(vec3(.022,.043,.071),vec3(.084,.157,.19),smoothstep(-.16,.3,rd.z));
  vec3 col=sky;
  if(hit){
-  float region=tint;
+  float region=tone;
+  if(remain>0)region=.37*log(1.+caWeight*10.)+.085*sin(4.*caLast.x+2.*caLast.y)+.06*cos(6.*caLast.y)+.116;
   vec3 n=caNormal(p,h*2.);
   if(dot(n,rd)>0.)n=-n;
   p-=n*min(h,caField(p,h*.06));
@@ -131,5 +140,5 @@ void main(){
  if(palette==1)col=col.rbg*vec3(1.25,.68,.49);
  if(palette==2)col=vec3(.72*col.g+.32*col.r,.32*col.r+.17*col.g,.86*col.r+.44*col.b);
  if(palette==3)col=vec3(dot(col,vec3(.31,.55,.14)));
- color=vec4(gradePalette(pow(clamp(col,0.,1.),vec3(.4545))),1.);
+ color=vec4(gradePalette(pow(clamp(col,0.,1.),vec3(.4545))),hit?airDepth(t):1.);
 }

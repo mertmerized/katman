@@ -3,6 +3,7 @@ precision highp float;
 uniform sampler2D tintMap;
 uniform highp sampler2D depthMap;
 uniform vec2 res,sight;
+uniform float fov,airScale;
 uniform int palette;
 out vec4 color;
 /*palettes*/
@@ -41,5 +42,6 @@ void main(){
  if(palette==1)c=c.bgr*vec3(1.14,.89,.84);
  if(palette==2)c=vec3(.78*c.z,.65*c.y,c.z*1.18);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(gradePalette(c),1.);
+ float rayLength=length(vec3((2.*gl_FragCoord.xy-res)/(res.y*fov),1.));
+ color=vec4(gradePalette(c),z<1.?airDepth(exp2(z*22.-15.)*rayLength*airScale):1.);
 }

@@ -8,6 +8,8 @@ flat in float cut;
 flat in float inner;
 uniform int palette;
 uniform vec2 sight;
+uniform vec2 res;
+uniform float fov,airScale;
 out vec4 color;
 void main(){
  float e=min(bary.x,min(bary.y,bary.z));
@@ -21,5 +23,6 @@ void main(){
  if(palette==1)c=c.bgr*vec3(.86,1.,1.12);
  if(palette==2)c=vec3(.76*c.r,.66*c.g,c.r*.8+c.b*.42);
  if(palette==3)c=vec3(dot(c,vec3(.31,.55,.14)));
- color=vec4(c,1.);
+ float rayLength=length(vec3((2.*gl_FragCoord.xy-res)/(res.y*fov),1.));
+ color=vec4(c,min(1.,log2(1.+max(depth,0.)*airScale*rayLength)*.125));
 }

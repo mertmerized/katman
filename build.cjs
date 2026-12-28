@@ -11,6 +11,7 @@ const modules = [
   ["five.js", {five: "five.glsl"}],
   ["carambollage.js", {carambollage: "carambollage.glsl"}],
   ["palettes.js", {}],
+  ["atmosphere.js", {scatter:"scatter.glsl", composite:"atmosphere.glsl", dustVertex:"dust.vert", dustFrag:"dust.frag"}],
   ["ui.js", {}]
 ];
 function inject(text, marker, content) {

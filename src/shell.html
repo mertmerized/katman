@@ -12,6 +12,7 @@ body{margin:0;background:#04090f;color:#f6f8fc;font:14px "Segoe UI",Arial,sans-s
 canvas,#hud,.veil{position:fixed;inset:0;width:100%;height:100%;display:block}
 canvas{cursor:grab;outline:none}
 canvas:active{cursor:grabbing}
+#pilot{pointer-events:none;left:50%;top:56.25%;transform:translate(-50%,-50%);width:max(107px,min(21vh,36.6vw));height:auto;aspect-ratio:1}
 #hud,.veil{pointer-events:none;transition:opacity .3s}
 .veil{background:linear-gradient(180deg,#050911b3 0%,transparent 21%,transparent 69%,#03070edb 100%),radial-gradient(ellipse at center,transparent 40%,#0004)}
 .clean #hud,.clean .veil{opacity:0;visibility:hidden}
@@ -137,6 +138,13 @@ header .left{display:flex;align-items:center;gap:24px}
 #options .paletteLabel{font-weight:600;font-size:16px;padding:5px 0 12px}
 #options select{font-size:14px;font-weight:500}
 #options>p{margin:7px 0 0;font-size:13px}
+#airOptions{border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:5px}
+#airOptions summary{padding:6px 0;font-size:14px}
+#airOptions summary span{float:right;color:var(--faint);font-weight:400;font-size:12px}
+#airOptions label{display:grid;grid-template-columns:1fr 48px 38%;padding:6px 0}
+#airOptions input[type=range]{width:100%;margin:0}
+#airOptions output{text-align:right;font-variant-numeric:tabular-nums;color:var(--faint)}
+#airOptions input[type=checkbox]{justify-self:end;grid-column:3}
 #options::backdrop{background:#02060a26}
 #paletteGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:6px}
 #paletteGrid button{display:grid;grid-template-columns:1fr auto;justify-content:stretch;gap:7px;min-width:0;text-align:left;background:#12191e;border:1px solid #ffffff26;border-radius:13px;padding:9px 10px;color:#faf6ee;font-size:14px;font-weight:600;touch-action:pan-y}
@@ -170,6 +178,7 @@ header .left{display:flex;align-items:center;gap:24px}
 <body>
 <canvas tabindex="0" aria-label="Fraktal dünya. Sürükleyerek bak, W A S D ile uç."></canvas>
 <div class="veil"></div>
+<canvas id="pilot" width="600" height="600" aria-hidden="true" hidden></canvas>
 <div id="hud">
 <svg width="0" height="0" style="position:absolute;width:0;height:0"><defs>
  <path id="flake" d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9.5 4 12 6.5 14.5 4M9.5 20l2.5-2.5 2.5 2.5M4 10l3.25-.75L6.5 6M20 14l-3.25.75.75 3.25M6.5 18l.75-3.25L4 14M17.5 6l-.75 3.25L20 10"/>
@@ -184,14 +193,14 @@ header .left{display:flex;align-items:center;gap:24px}
 <div id="brand"><svg viewBox="0 0 44 44"><path d="M22 3 42 38H2L22 3ZM12 20.5h20L22 38ZM17 29.25h10L22 20.5Z"/></svg>SONSUZ</div>
 <div id="maps">
 <button id="mapButton" class="glass" aria-expanded="false" aria-controls="mapList" title="Harita seç (M)">
-<svg viewBox="0 0 24 24"><use href="#flake"/></svg><span>Koch Kar Tanesi</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+<svg viewBox="0 0 24 24"><use href="#klein"/></svg><span>Kleinian</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
 </button>
 <div id="mapList" class="glass" hidden>
 <div class="label">HARİTALAR</div>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#cave"/></svg><span>Bakır Geçitler</span><kbd>1</kbd></button>
-<button aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#flake"/></svg><span>Koch Kar Tanesi</span><kbd>2</kbd></button>
+<button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#flake"/></svg><span>Koch Kar Tanesi</span><kbd>2</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#pyramid"/></svg><span>Sierpinski Piramidi</span><kbd>3</kbd></button>
-<button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#klein"/></svg><span>Kleinian</span><kbd>4</kbd></button>
+<button aria-pressed="true"><svg viewBox="0 0 24 24"><use href="#klein"/></svg><span>Kleinian</span><kbd>4</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#dodec"/></svg><span>Dodekahedron</span><kbd>5</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#five"/></svg><span>Kleinian 5-Fold</span><kbd>6</kbd></button>
 <button aria-pressed="false"><svg viewBox="0 0 24 24"><use href="#caram"/></svg><span>Carambollage</span><kbd>7</kbd></button>
@@ -229,6 +238,15 @@ header .left{display:flex;align-items:center;gap:24px}
 <dialog class="glass" id="options">
 <button class="round close" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
 <h2>Ayarlar</h2>
+<details id="airOptions">
+<summary>Atmosfer <span id="airStatus">Açık · V</span></summary>
+<label>Efektler<input type="checkbox" id="airEnabled" checked></label>
+<label>Hacimsel ışık <output for="volume">%60</output><input id="volume" type="range" value="60" step="5"></label>
+<label>Parlama <output for="bloom">%55</output><input id="bloom" type="range" value="55" step="5"></label>
+<label>Derinlik sisi <output for="fog">%50</output><input id="fog" type="range" value="50" step="5"></label>
+<label>Kozmik toz <output for="dust">%55</output><input id="dust" type="range" value="55" step="5"></label>
+<label>Parçacık sıklığı <output for="particles">%25</output><input id="particles" type="range" value="25" step="5"></label>
+</details>
 <div id="kleinOptions">
 <label>Geçit yapısı<select id="order" aria-describedby="orderHint"><option value="5">Sık · 36°</option><option value="6" selected>Dengeli · 30°</option><option value="10">Açık · 18°</option></select></label>
 <p id="orderHint" style="font-size:12px;margin:0 0 8px">Açıyı değiştirdiğinde uçuş başlangıç noktasına döner.</p>
@@ -255,6 +273,7 @@ header .left{display:flex;align-items:center;gap:24px}
 <div class="row">Haritalar · Doğrudan geçiş<span>M · 1 / 2 / 3 / 4 / 5 / 6 / 7</span></div>
 <div class="row">Başa dön · Görüntü kaydet<span>R · P</span></div>
 <div class="row">Tam ekran · Arayüzü gizle / göster<span>F · H</span></div>
+<div class="row">Atmosferi aç / kapat<span>V</span></div>
 <p>Dokunmatik ekranda sol alttaki kumandayla uç. Ekranı sürükleyerek yön ver.</p>
 <details id="caramInfo"><summary>Carambollage nasıl oluşuyor?</summary>
 <p>Büyük küreleri birbirine bağlayan küçük küre zincirlerinden birini seçip otomatik uçuşu başlat. Birleşim yerlerinde daha küçük halkalar ve kıvrımlar görebilirsin. Bazı yüzeyler yaklaştıkça düzleşir. Yeni geçitler bulmak için bir kürenin kenarına yönel.</p>

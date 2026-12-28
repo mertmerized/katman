@@ -5,6 +5,7 @@
   "scripts": {
     "build": "node build.cjs",
     "check": "node build.cjs --check",
+    "perf": "node tests/perf.cjs",
     "test": "node build.cjs --check && node tests/flight.cjs"
   },
   "devDependencies": {
