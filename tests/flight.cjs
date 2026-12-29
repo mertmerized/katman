@@ -12,6 +12,64 @@ const page=await browser.newPage({viewport:{width:1280,height:720}});
 page.setDefaultTimeout(16000);
 page.on('pageerror',e=>errs.push(e.message));page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
 await page.goto(url);
+await page.waitForFunction("worlds[map].key==='escher' && sample>0 && !changed");
+await page.click('#settings');
+assert(await page.isVisible('#stairsStyle'));
+for(const index of [1,0]){
+ await page.selectOption('#stairsStyle',{index});
+ await page.waitForFunction("sample>0 && !changed");
+ assert.equal(await page.locator('#paletteGrid [aria-pressed=true]').textContent(),index?'Sedef ve pirinç':'Taş baskı');
+ assert.equal(await page.evaluate('gl.getError()'),0);
+}
+await page.keyboard.press('Escape');
+const stairs=await page.evaluate(()=>{
+ const initial=up.slice(),dir=front.slice();
+ escher.travel(front,5);
+ const roll=dot(initial,up);
+ escher.travel(front,50);
+ const depth=level;
+ escher.travel(mul(front,-1),58);
+ invalidate();
+ return {roll,depth,level,straight:dot(dir,front),gap:clearance,error:gl.getError()};
+});
+console.log('Escher',stairs);
+assert(stairs.roll<.2 && stairs.depth>=5 && stairs.level===0 && stairs.straight>.99999 && stairs.gap>0 && stairs.error===0);
+await page.keyboard.press('0');
+await page.waitForFunction("worlds[map].key==='eksen' && sample>0 && !changed");
+await page.keyboard.press('Space');
+await page.waitForFunction("!$('pulse').hidden && $('pulse').width>1 && !auto");
+await page.keyboard.down('Space');
+await page.waitForTimeout(300);
+assert(await page.evaluate("kPilot.height>0 && !$('pulse').hidden"));
+await page.keyboard.up('Space');
+assert(await page.evaluate("!$('pulse').hidden && !auto"));
+await page.waitForFunction("$('pulse').hidden");
+assert(await page.evaluate("!auto && gl.getError()===0"));
+const shared=await page.evaluate(()=>axisFlag.sharedEdges());
+assert.equal(shared.length,96);
+for(const {ends,segments,normal} of shared){
+ assert(Math.abs(normal[2])<1e-12);
+ assert(Math.abs(Math.hypot(...normal)-1)<1e-12);
+ assert.equal(segments.length,18);
+ for(let i=0;i<18;i++)for(let j=0;j<2;j++)for(let k=0;k<3;k++){
+  const expected=ends[0][k]+(ends[1][k]-ends[0][k])*(i+j)/18;
+  assert(Math.abs(segments[i][j][k]-expected)<1e-10);
+ }
+}
+const orbitCheck=await page.evaluate(()=>{
+ const initial=clearance,dir=front.slice();
+ axisFlag.orbit(up,Math.PI/3);
+ const result={angle:dot(dir,front),distance:clearance/initial};
+ axisFlag.orbit(up,-Math.PI/3);invalidate();
+ return result;
+});
+assert(Math.abs(orbitCheck.angle-.5)<1e-10 && Math.abs(orbitCheck.distance-1)<1e-10);
+await page.evaluate("axisFlag.travel(front,115);invalidate()");
+await page.waitForFunction("sample>0 && !changed && level>15");
+assert(await page.evaluate("Number.isFinite(clearance) && clearance>0 && gl.getError()===0"));
+await page.evaluate("axisFlag.travel(mul(front,-1),119);invalidate()");
+await page.waitForFunction("sample>0 && !changed && level===0");
+await page.keyboard.press('4');
 const wait=ms=>page.waitForTimeout(ms),press=s=>page.keyboard.press(s);
 
 
@@ -192,9 +250,9 @@ assert(await page.isVisible('#quality'));
 await page.keyboard.press('ArrowRight');
 assert(await page.isVisible('#colorOptions'));
 const strips=page.locator('#options #paletteGrid button');
-assert.equal(await strips.count(),26);
+assert.equal(await strips.count(),30);
 assert.equal(await page.locator('#palette, #paletteGrid > :not(button)').count(),0);
-assert.equal(new Set(await strips.allTextContents()).size,26);
+assert.equal(new Set(await strips.allTextContents()).size,30);
 assert.deepEqual((await strips.allTextContents()).slice(4,4+rampNames.length),rampNames);
 assert(await strips.evaluateAll(bs=>bs.every(b=>getComputedStyle(b,'::before').backgroundImage.includes('linear-gradient'))));
 await page.getByRole('button',{name:'Iris',exact:true}).click();
@@ -241,8 +299,8 @@ const rampResults=await page.evaluate(()=>{
  setPalette(0);
  return results;
 });
-console.log('Map colour counts (all 26 palettes)',rampResults);
-assert(rampResults.every(n=>n===26));
+console.log('Map colour counts (all 30 palettes)',rampResults);
+assert(rampResults.every(n=>n===30));
 
 
 await press('6');await press('7');
@@ -256,9 +314,9 @@ await page.click('#settings');await page.click('#generalTab');assert(!(await pag
 await strips.nth(2).click();await press('Escape');await carReady();
 assert.equal(await page.evaluate('palette'),2);
 await page.click('#settings');await strips.nth(0).click();await press('Escape');
-await press('=');await press('Space');
+await press('=');await press('g');
 await page.waitForFunction('caNumber(caCoord[1])<1.25');
-await press('Space');
+await press('g');
 assert(await page.evaluate('speed===2 && !auto && clearance>0'));
 await press('r');await carReady();
 assert(await page.evaluate("caStart===clearance && Math.abs(caStart-.8950984)<1e-6 && level===0 && speed===1"));
@@ -321,7 +379,7 @@ await page.click('#settings');await page.click('#generalTab');assert(!(await pag
 await strips.nth(3).click();await press('Escape');await fiveReady();
 assert.equal(await page.evaluate('palette'),3);
 await page.click('#settings');await strips.nth(0).click();await press('Escape');
-await press('=');await press('Space');await wait(420);await press('Space');
+await press('=');await press('g');await wait(420);await press('g');
 assert(await page.evaluate("speed===2 && !auto && clearance<f5Start"));
 await press('r');
 assert(await page.evaluate(()=>{
@@ -366,6 +424,46 @@ console.log('Five exit',await page.evaluate('[level,clearance,magnification()]')
 await press('r');await fiveReady();
 
 
+for(const [key,idx] of [['8',7],['9',8]]){
+ await press(key);
+ await page.waitForFunction(idx=>map===idx && sample===9 && !changed,idx);
+ await page.screenshot({path:'growth-'+key+'.png'});
+ if(idx===7){
+  // Fly to a frond, crescent and star arm, then recover from open space.
+  assert(await page.evaluate(()=>{
+   for(const [x,y] of [[-.51,0],[.395,.14],[-.096,0]]){
+    home();rotate(Math.atan(x),Math.atan(y));
+    for(let i=0;i<600 && !level;i++)flagIFS.travel(front,.025,true);
+    if(!level || !(clearance>0))return false;
+   }
+   home();rotate(Math.PI,0);setAuto(true);return true;
+  }));
+  await page.waitForFunction('!auto && !$("flagGuide").hidden');
+  await page.click('#flagGuide');
+  await page.waitForFunction('auto && !turning && level>0');
+  await press('r');
+  await page.waitForFunction('!auto && level===0 && !changed && sample===9 && $("flagGuide").hidden');
+  // The central transform fixes the star; one period restores local distance.
+  assert(await page.evaluate(()=>{
+   const initial=clearance;
+   for(let i=0;i<64;i++)flagIFS.travel(front,1-Math.pow(flagIFS.base,-1/64));
+   const same=level===1 && Math.abs(clearance-initial)<1e-8;
+   home();return same;
+  }));
+ }
+ const depth=await page.evaluate(()=>{
+  for(let i=0;i<1500 && level<10;i++)worlds[map].travel(front,.045);
+  invalidate();return level;
+ });
+ assert(depth>=10);
+ await page.waitForFunction('sample===9 && !changed');
+ await page.screenshot({path:'growth-'+key+'-near.png'});
+ assert(await page.evaluate(()=>{
+  for(let i=0;i<1800 && level;i++)worlds[map].travel(mul(front,-1),.045);
+  invalidate();return level===0 && clearance>0 && Number.isFinite(clearance) && gl.getError()===0;
+ }));
+ await page.waitForFunction('sample===9 && !changed');
+}
 await press("5");
 await page.waitForFunction("map===4 && sample===9 && !changed");
 
@@ -395,7 +493,7 @@ for(const n of ['5','10','6']){
  assert(Math.abs(await page.evaluate('kPower')-1/(Math.cos(Math.PI/Number(n))**2))<1e-12);
 }
 await press('Escape');
-await page.click('#play');await wait(850);await press('Space');await wait(260);
+await page.click('#play');await wait(850);await press('g');await wait(260);
 assert(await page.evaluate("!auto && kFolds>0 && level !== 0"));
 await press("r");
 await page.waitForFunction("map===3 && sample===9 && !changed");
@@ -415,7 +513,7 @@ await page.waitForFunction("map===2 && sample===9");
 await press('/');await page.click('#pyramidInfo summary');await press('Escape');
 await page.click('#mapButton');await page.click('#mapList button:nth-of-type(2)');await page.waitForFunction("map===1 && sample===1");
 await press('3');await page.waitForFunction("map===2 && sample===9");
-await page.click('#play');await wait(680);await press('Space');
+await page.click('#play');await wait(680);await press('g');
 assert(await page.evaluate("!auto && clearance<tetraStart"));
 await press("r");await page.waitForFunction("clearance===tetraStart && sample===9");
 await page.evaluate("tetraPos=[0,2,0];front=[0,-1,0];right=[1,0,0];up=[0,0,-1];locateTetra();travelTetra(front,1010);invalidate()");
@@ -429,7 +527,7 @@ await press("r");await page.waitForFunction("clearance===tetraStart && sample===
 await page.click("#mapButton");assert(await page.locator("#mapList").isVisible());await page.click("#mapList button:first-of-type");
 await page.waitForFunction("map===0 && sample===9");
 await press("2");await page.waitForFunction("map===1 && sample===1");
-await page.click("#play");await wait(720);await press("Space");
+await page.click("#play");await wait(720);await press("g");
 console.log("Travel ice",await page.evaluate("[level,clearance,iceStart,iceCount,gl.getError()]"));
 assert(await page.evaluate("!auto && clearance<iceStart"));
 await press("r");await page.waitForFunction("clearance===iceStart && sample===1");
@@ -449,7 +547,7 @@ assert((await page.evaluate('front[0]'))<x);
 await page.mouse.wheel(0,-140);await wait(220);
 await page.click('#play');await page.selectOption('#speed','2');
 await wait(920);assert(await page.evaluate('auto && speed===2'));
-await press('Space');assert(await page.evaluate('!auto'));
+await press('g');assert(await page.evaluate('!auto'));
 await page.click('#settings');await page.click('#colorTab');await strips.nth(2).click();await page.click('#generalTab');await page.locator('#angle').press('ArrowRight');await press('Escape');
 assert(await page.evaluate('palette===2 && !isModal()'));
 await press('/');await page.click('summary:visible');await page.screenshot({path:'test4.png'});await press('Escape');
@@ -463,7 +561,7 @@ await page.waitForFunction('sample===9 && level>1000');
 console.log("Deep",await page.evaluate('[level,magnification(),gl.getError()]'));await page.screenshot({path:'test5.png'});
 await press('r');
 const mobile=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
-mobile.on("pageerror",e=>errs.push(e.message));await mobile.goto(url);await mobile.waitForFunction("worlds[map].key==='kleinian' && sample>0");
+mobile.on("pageerror",e=>errs.push(e.message));await mobile.goto(url+'#kleinian');await mobile.waitForFunction("worlds[map].key==='kleinian' && sample>0");
 assert(await mobile.locator('#pad').isVisible());await mobile.tap('#play');await mobile.waitForTimeout(300);assert(await mobile.evaluate("auto"));
 await mobile.tap('#play');await mobile.tap('#home');await mobile.waitForTimeout(500);
 await mobile.waitForFunction("sample===9 && !changed");
@@ -490,13 +588,14 @@ await mobile.tap('#mapButton');await mobile.tap('#mapList button:nth-of-type(6)'
 await mobile.waitForFunction("map===5 && !changed && sample>0");
 await mobile.locator('canvas[tabindex]').tap({position:{x:260,y:392}});
 await mobile.waitForTimeout(400);assert(await mobile.evaluate('front[0]>.05'));
-for(const key of ['kleinian','kleinian5','carambollage']){
+for(const key of ['kleinian','kleinian5','carambollage','bayrak','noron','eksen','escher']){
  await mobile.goto(url+'#'+key);await mobile.reload();
  await mobile.waitForFunction(key=>worlds[map].key===key && sample>0,key);
 }
 assert.equal(await mobile.evaluate('gl.getError()'),0);console.log('Errors',errs);assert(!errs.length);
 }finally{await browser.close()}
 })();
+
 
 
 

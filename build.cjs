@@ -19,9 +19,14 @@ const modules = [
   ["dodeca.js", {dodeca: "dodeca.glsl"}],
   ["five.js", {five: "five.glsl"}],
   ["carambollage.js", {carambollage: "carambollage.glsl"}],
+  ["flag.js", {flagVertex:"flag.vert",flagInk:"flag.frag",flagLight:"flag-light.glsl"}],
+  ["growth.js", {growthVertex:"growth.vert",growthFrag:"growth.frag",growthPost:"growth-post.glsl"}],
+  ["escher.js", {stairsFrag:"escher.frag"}],
+  ["axis.js", {axisVertex:"axis.vert",axisInk:"axis.frag",axisLight:"axis-light.glsl"}],
   ["palettes.js", {}],
   ["atmosphere.js", {scatter:"scatter.glsl", composite:"atmosphere.glsl", dustVertex:"dust.vert", dustFrag:"dust.frag"}],
   ["audio.js", {}],
+  ["pulse.js", {}],
   ["ui.js", {}]
 ];
 function inject(text, marker, content) {

@@ -28,7 +28,7 @@ const path=require('node:path');
   await page.waitForFunction('decoded===1');
   await page.selectOption('#quality',{index:3});
   await page.keyboard.press('Escape');
-  for(let i=0;i<7;i++){
+  const count=await page.evaluate("worlds.length"); for(let i=0;i<count;i++){
    await page.evaluate(i=>{selectMap(i);setAuto(true)},i);
    await page.waitForFunction('!changed && sample===0 && canvas.width*canvas.height<121000');
    await page.evaluate(()=>setAuto(false));
@@ -39,6 +39,6 @@ const path=require('node:path');
   await page.waitForFunction('decoded===2');
   assert.deepEqual(audio,['audio/bulutsu.mp3','audio/kristal.mp3']);
   assert.deepEqual(errors,[]);
-  console.log('Web OK: lazy audio, Turbo flight and rest on 7 maps');
+  console.log('Web OK: lazy audio, Turbo flight and rest on all maps');
  }finally{await browser.close()}
 })();

@@ -23,12 +23,18 @@ Başka bilgisayarda kullanmak için kaynaklarla birlikte tüm proje klasörünü
 | 5 | Dodekahedron | [Aç](index.html#dodecahedron) | 20 köşede 1/(2+φ) oranlı kopyalar, beşgen açıklıklar | `dodeca.js` ve `dodeca.glsl` |
 | 6 | Kleinian 5-Fold | [Aç](index.html#kleinian5) | Yirmiyüzlünün 12 köşesi ve merkezinde küre terslemeleri, beşli simetri | `five.js` ve `five.glsl` |
 | 7 | Carambollage | [Aç](index.html#carambollage) | Hybrid Pseudo Kleinian, iki aşamalı Amazing Surf | `carambollage.js` ve `carambollage.glsl` |
+| 8 | Türk Bayrağı Fraktalı | [Aç](index.html#bayrak) | Katman başına 2.738 aralıklı kopya (1/160). Otomatik uçuş hedefi izler. Boşlukta “Bayrağa uç” ile yönünü bulabilirsin. | `flag.js`, `flag.vert`, `flag.frag`, `flag-light.glsl` |
+| 9 | Nöron | [Aç](index.html#noron) | Dokuz kıvrımlı lif, üçte bir boyutta yeni gövdeler | `growth.js` ve `growth.*` |
+| 0 | Ay Yıldız · Eksenler | [Aç](index.html#eksen) | 96 eşit çizgi, her biri yüzeye dik 1/18 ölçekli bayrağın uzun kenarı. J/L ve I/K ile çevresinde dön | `axis.js` ve ilgili gölgelendiriciler |
+| B | Escher | [Aç](index.html#escher) | Yarı boyda iç içe sekizyüzlüler, 12 merdiven ve yerel düşeyi değiştiren 6 sahanlık | `escher.js`, `escher.frag` |
 
-Başlangıç haritası **Kleinian** (4). Tüm haritalarda mavi beyaz gezgin ekran merkezinin biraz altında kalır. Hızlandıkça öne eğilir ve kollarını açar. Yön değiştirirken yana yatar. **P** ile kaydedilen görüntüye de dahil olur. Diğer haritalar kendi bağlantılarıyla açılabilir.
+Başlangıç haritası **Escher** (B). Tüm haritalarda mavi beyaz gezgin ekran merkezinin biraz altında kalır. Hızlandıkça öne eğilir ve kollarını açar. Yön değiştirirken yana yatar. **P** ile kaydedilen görüntüye de dahil olur. Diğer haritalar kendi bağlantılarıyla açılabilir.
 
 Carambollage için [Torsten Stier, taurus arts](https://www.imaginary.org/tr/node/2364) tarafından yayımlanan [Mandelbulber ayarları](https://www.imaginary.org/sites/default/files/carambolage.zip) ve bu haritanın uyarlaması [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) lisanslıdır. Uyarlama kamera hareketini, uzaklık tahminini, ayrıntı düzeyini, renkleri ve aydınlatmayı değiştirir.
 
-**M** haritaları açar. **WASD** ile uç, **Q/E** ile alçal veya yüksel, sürükleyerek bak. **Boşluk** otomatik uçuşu, **R** başlangıca dönüşü, **P** görüntü kaydını, **F** tam ekranı, **H** arayüzü kontrol eder. Matematik açıklamaları ve kaynak bağlantıları her haritanın Kontroller bölümündedir.
+**Escher** taş baskı görünümüyle açılır. Ayarlar → Genel → Escher stili menüsünden Sedef ve pirinç görünümüne geçebilirsin.
+
+**M** haritaları açar. **WASD** ile uç, **Q/E** ile alçal veya yüksel, sürükleyerek bak. **Boşluk** ile elektrik küresi fırlat. Tam güç için 0,25 saniye basılı tutup bırak. **G** otomatik uçuşu, **R** başlangıca dönüşü, **P** görüntü kaydını, **F** tam ekranı, **H** arayüzü kontrol eder. Matematik açıklamaları ve kaynak bağlantıları her haritanın Kontroller bölümündedir.
 
 Otomatik uçuş için kamera düğmesinin solundaki oynatma simgesini kullan. Yanındaki hız menüsünden 0,125× ile 8× arasında seçim yapabilirsin.
 
@@ -38,7 +44,7 @@ Otomatik uçuş için kamera düğmesinin solundaki oynatma simgesini kullan. Ya
 
 ## Atmosfer
 
-Yedi haritada da **Ayarlar → Atmosfer** bölümünden efektleri ayrı ayrı ayarlayabilirsin. **V** tuşuyla hepsini kapatıp eski görüntüye dönersin. Tekrar bastığında ayarların geri gelir. Seçimin haritalar arasında korunur. Sayfayı yeniden açtığında başlangıç ayarları yüklenir.
+Tüm haritalarda **Ayarlar → Atmosfer** bölümünden efektleri ayrı ayrı ayarlayabilirsin. **V** tuşuyla hepsini kapatıp eski görüntüye dönersin. Tekrar bastığında ayarların geri gelir. Seçimin haritalar arasında korunur. Sayfayı yeniden açtığında başlangıç ayarları yüklenir.
 
 | Efekt | Başlangıç | Görüntüye etkisi |
 | --- | --- | --- |
@@ -52,13 +58,13 @@ Işıklı parçacıklar farklı ritimlerde yavaşça parıldar. Durduğunda frak
 
 ## Renk paletleri
 
-**Ayarlar → Renk** altında 26 renk şeridi var. İlk dört seçenek haritanın kendi renkleri, Gün batımı, Ametist ve Gümüş. 16 ortak paletin altında diğer altı haritanın renklerinden uyarlanan geçişler bulunur. Harita değiştiğinde özgün renkler seçilir.
+**Ayarlar → Renk** altında 30 renk şeridi var. İlk dört seçenek haritanın kendi renkleri, Gün batımı, Ametist ve Gümüş. 16 ortak paletin altında diğer on haritanın renklerinden uyarlanan geçişler bulunur. Harita değiştiğinde özgün renkler seçilir.
 
 ## Web sunucusunda yayınlama
 
 `npm.cmd run build:web` komutu `dist/` klasörünü üretir. Klasörün içeriğini aynı dizin yapısıyla statik bir sunucuya yükle. HTML için Brotli veya gzip sıkıştırmasını aç. Ses dosyalarının yolları göreli olduğu için oyun bir alt klasörde de çalışır. Sunucuda MP3 dosyalarının içerik türü `audio/mpeg` olmalı. Ses bağlantıları içerik sürümü taşır. CDN kullanıyorsan sorgu parametrelerini önbellek anahtarına dahil et. HTML için yeniden doğrulama kullan. Sunucun statik sıkıştırmayı destekliyorsa Accept-Encoding başlığına göre index.html.br veya index.html.gz seçebilir. Yanıtta Content-Type text/html, Content-Encoding br veya gzip ve Vary Accept-Encoding olmalı. Sıkıştırmayı sunucu kendisi yapıyorsa yalnızca index.html ve audio/ yeterli.
 
-Web sürümü ilk sesli etkileşimde yalnızca seçili MP3 dosyasını ister. Yeni bir parça seçildiğinde onu da indirir. İnternetsiz kullanımda kökteki `index.html` dosyasını aç. Bu dosyanın sesleri içine gömülüdür. `npm.cmd run test:web` komutu web paketini yeniden üretir ve Chrome'da yerel istek yönlendirmesiyle ses yüklemeyi ve yedi haritada Turbo modunu sınar.
+Web sürümü ilk sesli etkileşimde yalnızca seçili MP3 dosyasını ister. Yeni bir parça seçildiğinde onu da indirir. İnternetsiz kullanımda kökteki `index.html` dosyasını aç. Bu dosyanın sesleri içine gömülüdür. `npm.cmd run test:web` komutu web paketini yeniden üretir ve Chrome'da yerel istek yönlendirmesiyle ses yüklemeyi ve tüm haritalarda Turbo modunu sınar.
 
 ## Performans
 
@@ -69,7 +75,7 @@ Uyarlanabilir ve Performans modlarında uçuş sırasında atmosfer daha az örn
 
 **Uyarlanabilir** mod, hareket sırasında her haritanın çözünürlüğünü kare sürelerine göre ayrı ayrı ayarlar. Durduğunda görüntü yeniden yüksek çözünürlükte netleşir. Netleşme bittikten sonra bir sonraki harekete veya ayar değişikliğine kadar çizim döngüsü uyur. **R** ile dönüşü hızlandırmak için ekran kartında en son kullanılan dört başlangıç görüntüsüne kadar saklanır. Bellek hedefi 16 MiB, en fazla 4 GB RAM bildiren cihazlarda 8 MiB. Tek bir büyük görüntü bu hedefi aşabilir. Harita, ekran boyutu, görüş açısı, palet ve kalite ayarları eşleştiğinde bu görüntü kullanılabilir.
 
-- `npm.cmd run perf` komutu Chrome’da yedi haritanın 640×360 hareketli ve 960×540 sabit kare sürelerini milisaniye olarak ölçer. GPU sonucunu okumak için geçen süre ölçüme dahildir. Sabit kare ölçümü tek bir örnektir.
+- `npm.cmd run perf` komutu Chrome’da tüm haritaların 640×360 hareketli ve 960×540 sabit kare sürelerini milisaniye olarak ölçer. GPU sonucunu okumak için geçen süre ölçüme dahildir. Sabit kare ölçümü tek bir örnektir.
 - Aynı komut Carambollage’da derin bir konumda 300 dönüşün ve 300 ilerleme adımının kamera hesaplarını ayrı ölçer. Bu bölüm çizim süresini içermez.
 - Son bölüm boşta geçen bir saniyedeki kare isteklerini, başlangıca dönüş sürelerini ve üç ağır haritanın otomatik uçuş hızını ölçer. FPS ile birlikte çizim genişliğini de karşılaştır. Görüntü kalitesi ve akıcılık donanıma göre değişebilir.
 - Eski sürümle karşılaştırmak için `npm.cmd run perf -- "C:\eski\index.html"` komutunu aynı bilgisayarda ayrı çalıştır. Testleri aynı anda çalıştırmak ekran kartındaki yükü artırır.

@@ -114,5 +114,46 @@ function createFlightAudio(){
   smooth(air.gain,.34*force,.09);
   air.gain.setTargetAtTime(0,now+.11,.22);
  }
- return {motion};
+ function pulse(power){
+  if(!ctx||!Number(volume.value))return;
+  const now=ctx.currentTime;
+  // Quick low impact and a softer, descending tail.
+  for(const [high,low,peak,length] of [[176,48,.38,.34],[950,104,.085,.52]]){
+   const osc=ctx.createOscillator(),env=ctx.createGain();
+   const end=now+length*(1+.65*power);
+   osc.frequency.setValueAtTime(high,now);
+   osc.frequency.exponentialRampToValueAtTime(low,now+length*.45);
+   env.gain.setValueAtTime(0,now);
+   env.gain.linearRampToValueAtTime(peak*(.74+.26*power),now+.009);
+   env.gain.exponentialRampToValueAtTime(.0001,end);
+   osc.connect(env).connect(master);
+   osc.onended=()=>env.disconnect();
+   osc.start(now);osc.stop(end);
+  }
+ }
+ let charging;
+ function charge(duration){
+  if(!ctx||!Number(volume.value))return;
+  const osc=ctx.createOscillator(),env=ctx.createGain(),now=ctx.currentTime;
+  charging={osc,env};
+  osc.frequency.setValueAtTime(72,now+.09);
+  osc.frequency.exponentialRampToValueAtTime(365,now+duration);
+  osc.frequency.exponentialRampToValueAtTime(134,now+duration+.07);
+  env.gain.setValueAtTime(0,now);
+  env.gain.setValueAtTime(0,now+.09);
+  env.gain.linearRampToValueAtTime(.115,now+duration-.02);
+  env.gain.linearRampToValueAtTime(.035,now+duration+.06);
+  osc.connect(env).connect(master);
+  osc.onended=()=>env.disconnect();
+  osc.start(now);
+ }
+ function stopCharge(){
+  if(!charging)return;
+  const {osc,env}=charging,now=ctx.currentTime;
+  charging=null;
+  env.gain.cancelAndHoldAtTime(now);
+  env.gain.linearRampToValueAtTime(0,now+.025);
+  osc.stop(now+.03);
+ }
+ return {motion,pulse,charge,stopCharge};
 }

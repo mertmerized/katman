@@ -70,12 +70,19 @@ function figure(t){
   copy.width=scene.width;copy.height=scene.height;
   const c=copy.getContext('2d');
   c.drawImage(scene,0,0);
+  const pulseLayer=document.getElementById('pulse');
+  if(!pulseLayer.hidden){
+   c.globalCompositeOperation='screen';
+   c.drawImage(pulseLayer,0,0,copy.width,copy.height);
+   c.globalCompositeOperation='source-over';
+  }
   const r=pilot.getBoundingClientRect(),sx=copy.width/innerWidth,sy=copy.height/innerHeight;
   c.imageSmoothingQuality='high';
   c.drawImage(pilot,r.x*sx,r.y*sy,r.width*sx,r.height*sy);
   return copy;
  }
- return {pilot,reset,steer,update,composite,get lean(){return lean},get motion(){return motion}};
+ // Standing height from head to toe in the 600-unit drawing.
+ return {get height(){return pilot.getBoundingClientRect().height*(54+8.5+61+3)*1.06/600},pilot,reset,steer,update,composite,get lean(){return lean},get motion(){return motion}};
 })();
 
 let kPos,kBend,kAxes,kStart,kGPU,kFolds;

@@ -25,12 +25,16 @@ function makeRamp(name,hex){
 }
 // Six-stop interpretations of the maps' lighting for use on other geometry.
 const mapColors={
+ escher:'#050821 #132638 #285464 #b78648 #efcf94 #fff4df',
  bakir:'#090e14 #292329 #743c2c #c27c4c #92cde4 #fff1d9',
  koch:'#030c1a #09294b #145ca2 #33a1e1 #a4efff #ffffff',
  sierpinski:'#10091e #351536 #873847 #d77936 #ffd579 #fff5d4',
  kleinian:'#031419 #073433 #126b55 #4bb799 #b6f4cd #ffe4a4',
  dodecahedron:'#040822 #0a1958 #1646a5 #327fe3 #63d8ff #f4ffff',
  kleinian5:'#190f21 #542339 #b94e50 #ed8771 #ffcdac #fff7dc',
+ bayrak:'#170713 #580014 #a5001b #df0828 #ffdadd #ffffff',
+ eksen:'#000000 #45000c #b2001b #ff1736 #ffbdc5 #ffffff',
+ noron:'#020522 #103868 #197994 #5be6fa #ffae54 #fff6cf',
  carambollage:'#120e21 #452339 #286357 #62be97 #ff8568 #ffe5b8'
 };
 const rampStart=4; // The native map colour and the three original effects.
